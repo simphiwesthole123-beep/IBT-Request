@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Request Form — Inter-Branch Transfer (IBT)</title>
+  <title>Maintenance & Spares — Stock Request (IBT)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --bg: #fde4d8;
       --header: #0b0b0b;
-      --subbar: #1c1c1c;
+      --sidebar: #181818;
+      --sidebar-hover: #262626;
+      --subbar: #1f1f1f;
       --card: #ffffff;
       --border: #dfbfb0;
       --accent: #0078d4;
@@ -20,7 +22,7 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    /* Centered Top Header & Sub-bar */
+    /* Centered Top Header */
     header {
       background: var(--header);
       color: #fff;
@@ -63,24 +65,100 @@
     #btnUnlock:disabled { background: #9bbad6; cursor: not-allowed; }
     #pinError { color: var(--danger); font-size: 0.88rem; font-weight: 600; margin-top: 10px; min-height: 20px; text-align: center; }
 
-    /* Main App */
-    #appView { display: none; }
+    /* Main Shell with Left Sidebar + Right Workspace */
+    #appView {
+      display: none;
+      min-height: calc(100vh - 60px);
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: calc(100vh - 60px);
+    }
+    @media (max-width: 860px) {
+      .shell { grid-template-columns: 1fr; }
+    }
+
+    /* Left Selection Pane */
+    .sidebar {
+      background: var(--sidebar);
+      color: #fff;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      border-right: 1px solid #2b2b2b;
+    }
+    .sidebar-brand {
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid #2d2d2d;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #f3f3f3;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 7px;
+      border: 1px solid #323232;
+      background: #222222;
+      color: #ececec;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: var(--sidebar-hover);
+      border-color: #4a4a4a;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .sidebar-bottom {
+      padding-top: 12px;
+      border-top: 1px solid #2d2d2d;
+    }
+    .btn-lock {
+      width: 100%;
+      background: #2c2c2c;
+      color: #fff;
+      border: 1px solid #484848;
+      padding: 10px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .btn-lock:hover { background: #3b3b3b; }
+
+    /* Right Content Area */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
     .branch-bar {
       background: var(--subbar);
       color: #fff;
-      padding: 8px 24px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: center;
       align-items: center;
       gap: 12px;
       font-size: 0.88rem;
-    }
-    .branch-center {
-      grid-column: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
       flex-wrap: wrap;
     }
     .branch-bar select {
@@ -92,42 +170,18 @@
       color: #111;
     }
     .user-tag { font-size: 0.83rem; color: #cfcfcf; }
-    .btn-lock {
-      grid-column: 3;
-      justify-self: end;
-      background: #333;
-      color: #fff;
-      border: 1px solid #4a4a4a;
-      padding: 5px 12px;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      white-space: nowrap;
-    }
-    .btn-lock:hover { background: #444; }
 
-    @media (max-width: 760px) {
-      header, .branch-bar {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-      .header-center, .branch-center, #statusBadge, .btn-lock {
-        grid-column: 1;
-        justify-self: center;
-      }
-    }
-
-    /* Main Workspace Grid */
+    /* Main IBT Workspace Grid */
     .container {
       display: grid;
       grid-template-columns: 1.05fr 1fr;
-      gap: 18px;
-      padding: 16px 24px 24px;
-      max-width: 1440px;
-      margin: auto;
+      gap: 16px;
+      padding: 16px 20px 20px;
+      width: 100%;
+      flex: 1;
       align-items: stretch;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 1020px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -145,7 +199,7 @@
     /* Left Map */
     #map {
       height: 100%;
-      min-height: 510px;
+      min-height: 490px;
       width: 100%;
       border-radius: 10px;
       border: 1px solid #1d2b3a;
@@ -171,7 +225,7 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
     }
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
     .kpi-card {
@@ -207,13 +261,13 @@
       gap: 2px;
     }
     .kpi-main {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       color: #111;
       line-height: 1.25;
     }
     .kpi-sub {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--muted);
     }
@@ -292,6 +346,32 @@
     }
     button.submit:disabled { background: #b5b5b5; cursor: not-allowed; }
 
+    /* Secondary Module Views */
+    .module-view {
+      display: none;
+      padding: 24px 20px;
+      flex: 1;
+    }
+    .module-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      max-width: 760px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .module-card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    .module-card p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+    .btn-secondary {
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     /* Gold Pin & Pulsating Red Dot */
     .gold-pin-wrapper { background: transparent; border: none; }
     .gold-pin-svg {
@@ -357,75 +437,109 @@
 </section>
 
 <main id="appView">
-  <div class="branch-bar">
-    <div class="branch-center">
-      <label for="myBranch"><strong>My Branch:</strong></label>
-      <select id="myBranch"></select>
-      <span id="signedInUser" class="user-tag"></span>
-    </div>
-    <button id="btnLock" class="btn-lock" type="button">Lock / Switch User</button>
-  </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">Maintenance &amp; Spares</div>
+        <div class="nav-list">
+          <button id="navIbt" class="nav-btn active" type="button">Stock Request (IBT)</button>
+          <button id="navStockTake" class="nav-btn" type="button">Stock Take</button>
+          <button id="navChecklist" class="nav-btn" type="button">Maintenance Checklist</button>
+          <button id="navJobCard" class="nav-btn" type="button">Capture Job Card</button>
+          <button id="navBible" class="nav-btn" type="button">Maintenance Bible</button>
+        </div>
+      </div>
 
-  <div class="container">
-    <div class="search-box">
-      <input id="partSearch" list="partList" placeholder="Search for an item..." />
-      <datalist id="partList"></datalist>
-    </div>
+      <div class="sidebar-bottom">
+        <button id="btnLock" class="btn-lock" type="button">Lock / Switch User</button>
+      </div>
+    </aside>
 
-    <div id="map"></div>
+    <div class="workspace">
+      <div class="branch-bar">
+        <label for="myBranch"><strong>My Branch:</strong></label>
+        <select id="myBranch"></select>
+        <span id="signedInUser" class="user-tag"></span>
+      </div>
 
-    <div class="panel">
-      <!-- 4 KPI Cards matching wireframe -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-header">Nearest Stock</div>
-          <div class="kpi-body">
-            <div id="kpiNearestBranch" class="kpi-main">—</div>
-            <div id="kpiNearestMeta" class="kpi-sub">Select item</div>
-          </div>
+      <!-- Stock Request (IBT) View -->
+      <div id="viewIbt" class="container">
+        <div class="search-box">
+          <input id="partSearch" list="partList" placeholder="Search for an item..." />
+          <datalist id="partList"></datalist>
         </div>
 
-        <div class="kpi-card">
-          <div class="kpi-header">Total Network Stock</div>
-          <div class="kpi-body">
-            <div id="kpiTotalStock" class="kpi-main">0 units</div>
-            <div id="kpiBranchCount" class="kpi-sub">0 branches</div>
-          </div>
-        </div>
+        <div id="map"></div>
 
-        <div class="kpi-card">
-          <div class="kpi-header">Route</div>
-          <div class="kpi-body">
-            <div id="kpiRoutePath" class="kpi-main">—</div>
-            <div id="kpiRouteKm" class="kpi-sub">Select branch</div>
-          </div>
-        </div>
+        <div class="panel">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">Nearest Stock</div>
+              <div class="kpi-body">
+                <div id="kpiNearestBranch" class="kpi-main">—</div>
+                <div id="kpiNearestMeta" class="kpi-sub">Select item</div>
+              </div>
+            </div>
 
-        <div class="kpi-card">
-          <div class="kpi-header">ETA Estimate</div>
-          <div class="kpi-body">
-            <div id="kpiEta" class="kpi-main">—</div>
-            <div id="kpiEtaMode" class="kpi-sub">Drive time</div>
+            <div class="kpi-card">
+              <div class="kpi-header">Total Network Stock</div>
+              <div class="kpi-body">
+                <div id="kpiTotalStock" class="kpi-main">0 units</div>
+                <div id="kpiBranchCount" class="kpi-sub">0 branches</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">Route</div>
+              <div class="kpi-body">
+                <div id="kpiRoutePath" class="kpi-main">—</div>
+                <div id="kpiRouteKm" class="kpi-sub">Select branch</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">ETA Estimate</div>
+              <div class="kpi-body">
+                <div id="kpiEta" class="kpi-main">—</div>
+                <div id="kpiEtaMode" class="kpi-sub">Drive time</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="branch-select-box">
+            <div class="branch-select-label">Select Branch You Want Item From:</div>
+            <div id="branchPills" class="branch-pills">
+              <span style="font-size:0.83rem;color:#666;">Search and select an item above to view available branches.</span>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <input id="requesterName" placeholder="Requester Full Name *" class="full" />
+            <input id="requestQty" type="number" min="1" placeholder="Request Quantity *" />
+            <input id="jobCard" placeholder="Job Card Number *" />
+            <textarea id="comments" rows="3" placeholder="Reason or special delivery instructions... *" class="full"></textarea>
+            <div id="qtyError" class="error full"></div>
+            <button id="btnSubmit" class="submit" disabled>Submit IBT Request</button>
           </div>
         </div>
       </div>
 
-      <!-- Branch Selector Pills -->
-      <div class="branch-select-box">
-        <div class="branch-select-label">Select Branch You Want Item From:</div>
-        <div id="branchPills" class="branch-pills">
-          <span style="font-size:0.83rem;color:#666;">Search and select an item above to view available branches.</span>
+      <!-- Maintenance Checklist Placeholder View -->
+      <div id="viewChecklist" class="module-view">
+        <div class="module-card">
+          <h2>Maintenance Checklist</h2>
+          <p>Ready for your Maintenance Checklist Smartsheet link or checklist data. Let me know which Smartsheet URL or columns you want wired here.</p>
+          <button type="button" class="btn-secondary" onclick="switchView('ibt')">Back to Stock Request (IBT)</button>
         </div>
       </div>
 
-      <!-- Requisition Form -->
-      <div class="form-grid">
-        <input id="requesterName" placeholder="Requester Full Name *" class="full" />
-        <input id="requestQty" type="number" min="1" placeholder="Request Quantity *" />
-        <input id="jobCard" placeholder="Job Card Number *" />
-        <textarea id="comments" rows="3" placeholder="Reason or special delivery instructions... *" class="full"></textarea>
-        <div id="qtyError" class="error full"></div>
-        <button id="btnSubmit" class="submit" disabled>Submit IBT Request</button>
+      <!-- Maintenance Bible Placeholder View -->
+      <div id="viewBible" class="module-view">
+        <div class="module-card">
+          <h2>Maintenance Bible</h2>
+          <p>Ready for your Maintenance Bible reference sheet or SOP documents. Share the Smartsheet or link whenever you want it connected.</p>
+          <button type="button" class="btn-secondary" onclick="switchView('ibt')">Back to Stock Request (IBT)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -435,6 +549,8 @@
 <script>
   const GET_STOCK_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/783eb2701d0e4d9abebdd53365a1d2d5/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=NdIeEnSrJDvDcv1rRnDqKAnTCr97V4CFz786nhr87zM";
   const SUBMIT_IBT_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/24/workflows/baeb00842bcb48e4a06ce24cf597c62d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Cb58LmCa9JeYcYYVQR7ZoMIHgszgByuzyjomZszUbDs";
+  const STOCK_TAKE_FORM_URL = "https://app.smartsheet.com/b/form/01a1787440e77e70bfa620d132303d87";
+  const JOB_CARD_FORM_URL = "https://app.smartsheet.com/b/form/01a207c84931729d8b894d4e4eddc5cf";
 
   let requesterEmail = "";
   let stockData = [];
@@ -472,6 +588,29 @@
     iconAnchor: [21, 21],
     popupAnchor: [0, -16]
   });
+
+  function openExternalForm(url) {
+    window.location.href = url;
+  }
+
+  function switchView(viewName) {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("viewIbt").style.display = "none";
+    document.getElementById("viewChecklist").style.display = "none";
+    document.getElementById("viewBible").style.display = "none";
+
+    if (viewName === "ibt") {
+      document.getElementById("navIbt").classList.add("active");
+      document.getElementById("viewIbt").style.display = "grid";
+      if (map) setTimeout(() => map.invalidateSize(), 60);
+    } else if (viewName === "checklist") {
+      document.getElementById("navChecklist").classList.add("active");
+      document.getElementById("viewChecklist").style.display = "block";
+    } else if (viewName === "bible") {
+      document.getElementById("navBible").classList.add("active");
+      document.getElementById("viewBible").style.display = "block";
+    }
+  }
 
   function getCurrentTimePin() {
     const now = new Date();
@@ -654,6 +793,7 @@
       const myBranchSel = document.getElementById("myBranch");
       myBranchSel.innerHTML = Object.keys(branches).sort().map(b => `<option value="${b}">${b}</option>`).join("");
 
+      switchView("ibt");
       initMapIfNeeded();
       resetSelectionKeepName();
     } catch (e) {
@@ -783,6 +923,12 @@
       btn.textContent = "Submit IBT Request";
     }
   };
+
+  document.getElementById("navIbt").addEventListener("click", () => switchView("ibt"));
+  document.getElementById("navStockTake").addEventListener("click", () => openExternalForm(STOCK_TAKE_FORM_URL));
+  document.getElementById("navChecklist").addEventListener("click", () => switchView("checklist"));
+  document.getElementById("navJobCard").addEventListener("click", () => openExternalForm(JOB_CARD_FORM_URL));
+  document.getElementById("navBible").addEventListener("click", () => switchView("bible"));
 
   document.getElementById("btnUnlock").addEventListener("click", unlockWithPin);
   ["emailInput", "pinInput"].forEach(id => {
