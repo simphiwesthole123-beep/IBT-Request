@@ -224,6 +224,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
+      align-items: stretch;
     }
     @media (max-width: 640px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -245,7 +246,7 @@
       color: #333;
       background: #faf5f2;
       border-bottom: 1px solid #ecd6cb;
-      min-height: 36px;
+      min-height: 38px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -254,22 +255,26 @@
     .kpi-body {
       padding: 12px 8px;
       flex: 1;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: 1fr auto;
       align-items: center;
-      justify-content: center;
-      gap: 2px;
+      justify-items: center;
+      gap: 4px;
+      min-height: 68px;
     }
     .kpi-main {
       font-size: 1.02rem;
       font-weight: 700;
       color: #111;
       line-height: 1.25;
+      align-self: center;
     }
     .kpi-sub {
       font-size: 0.76rem;
       font-weight: 600;
       color: var(--muted);
+      line-height: 1.2;
+      align-self: end;
     }
 
     /* Branch Selector Section */
@@ -501,7 +506,7 @@
               <div class="kpi-header">ETA Estimate</div>
               <div class="kpi-body">
                 <div id="kpiEta" class="kpi-main">—</div>
-                <div id="kpiEtaMode" class="kpi-sub">Drive time</div>
+                <div id="kpiEtaMode" class="kpi-sub">Part To Arrive</div>
               </div>
             </div>
           </div>
@@ -560,6 +565,9 @@
   let map = null;
   let markersLayer = null;
   let routeLayer = null;
+  let activeMatches = [];
+  let osrmCache = new Map();
+  let selectionToken = 0;
 
   const goldPinIcon = L.divIcon({
     className: "gold-pin-wrapper",
@@ -651,6 +659,42 @@
     return hrs > 0 ? `${hrs}h ${String(mins).padStart(2, "0")}m` : `${totalMins} min`;
   }
 
+  async function fetchOsrmRoute(fromLat, fromLon, toLat, toLon, fallbackKm) {
+    const key = `${Number(fromLon).toFixed(5)},${Number(fromLat).toFixed(5)}->${Number(toLon).toFixed(5)},${Number(toLat).toFixed(5)}`;
+    if (osrmCache.has(key)) {
+      return osrmCache.get(key);
+    }
+
+    try {
+      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${fromLon},${fromLat};${toLon},${toLat}?overview=full&geometries=geojson`;
+      const res = await fetch(osrmUrl);
+      const data = await res.json();
+
+      if (data.code === "Ok" && data.routes && data.routes[0]) {
+        const route = data.routes[0];
+        const result = {
+          ok: true,
+          latLngs: route.geometry.coordinates.map(([lon, lat]) => [lat, lon]),
+          roadKm: +(route.distance / 1000).toFixed(1),
+          eta: formatDuration(route.duration)
+        };
+        osrmCache.set(key, result);
+        return result;
+      }
+    } catch (e) {
+      // Fallback if OSRM request fails
+    }
+
+    const fallback = {
+      ok: false,
+      latLngs: [[Number(fromLat), Number(fromLon)], [Number(toLat), Number(toLon)]],
+      roadKm: fallbackKm,
+      eta: "N/A"
+    };
+    osrmCache.set(key, fallback);
+    return fallback;
+  }
+
   function addGlowingRoute(latLngs, dashed = false) {
     if (!dashed) {
       L.polyline(latLngs, { color: "#00c8ff", weight: 12, opacity: 0.22 }).addTo(routeLayer);
@@ -668,7 +712,7 @@
     document.getElementById("kpiRoutePath").textContent = "—";
     document.getElementById("kpiRouteKm").textContent = "Select branch";
     document.getElementById("kpiEta").textContent = "—";
-    document.getElementById("kpiEtaMode").textContent = "Drive time";
+    document.getElementById("kpiEtaMode").textContent = "Part To Arrive";
   }
 
   async function drawRouteToBranch(home, item) {
@@ -683,46 +727,27 @@
 
     const fromLat = Number(item.Latitude), fromLon = Number(item.Longitude);
     const toLat = Number(home.lat), toLon = Number(home.lon);
-    const fallbackCoords = [[fromLat, fromLon], [toLat, toLon]];
 
     document.getElementById("kpiRoutePath").textContent = `${item.BranchLocation} → ${myCode}`;
     document.getElementById("kpiRouteKm").textContent = "Routing...";
     document.getElementById("kpiEta").textContent = "...";
+    document.getElementById("kpiEtaMode").textContent = "Part To Arrive";
 
-    try {
-      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${fromLon},${fromLat};${toLon},${toLat}?overview=full&geometries=geojson`;
-      const res = await fetch(osrmUrl);
-      const data = await res.json();
+    const routeData = await fetchOsrmRoute(fromLat, fromLon, toLat, toLon, item.dist);
+    const line = addGlowingRoute(routeData.latLngs, !routeData.ok);
 
-      if (data.code === "Ok" && data.routes && data.routes[0]) {
-        const route = data.routes[0];
-        const latLngs = route.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
-        const roadKm = (route.distance / 1000).toFixed(1);
-        const eta = formatDuration(route.duration);
-
-        const coreLine = addGlowingRoute(latLngs, false);
-        document.getElementById("kpiRoutePath").textContent = `${item.BranchLocation} → ${myCode}`;
-        document.getElementById("kpiRouteKm").textContent = `${roadKm} KM`;
-        document.getElementById("kpiEta").textContent = eta;
-        document.getElementById("kpiEtaMode").textContent = "OSRM road";
-        map.fitBounds(coreLine.getBounds(), { padding: [45, 45], maxZoom: 12 });
-        return;
-      }
-    } catch (e) {
-      // Fallback to straight glowing line if OSRM request fails
-    }
-
-    const fallbackLine = addGlowingRoute(fallbackCoords, true);
     document.getElementById("kpiRoutePath").textContent = `${item.BranchLocation} → ${myCode}`;
-    document.getElementById("kpiRouteKm").textContent = `${item.dist} KM`;
-    document.getElementById("kpiEta").textContent = "N/A";
-    document.getElementById("kpiEtaMode").textContent = "Direct line";
-    map.fitBounds(fallbackLine.getBounds(), { padding: [45, 45], maxZoom: 12 });
+    document.getElementById("kpiRouteKm").textContent = `${routeData.roadKm} KM`;
+    document.getElementById("kpiEta").textContent = routeData.eta;
+    document.getElementById("kpiEtaMode").textContent = "Part To Arrive";
+    map.fitBounds(line.getBounds(), { padding: [45, 45], maxZoom: 12 });
   }
 
   function resetSelectionKeepName() {
+    selectionToken++;
     selectedPart = "";
     selectedSourceBranch = null;
+    activeMatches = [];
     document.getElementById("partSearch").value = "";
     document.getElementById("branchPills").innerHTML = `<span style="font-size:0.83rem;color:#666;">Search and select an item above to view available branches.</span>`;
     document.getElementById("kpiNearestBranch").textContent = "—";
@@ -804,58 +829,40 @@
     }
   }
 
-  function renderSelection() {
-    selectedPart = document.getElementById("partSearch").value.trim();
-    selectedSourceBranch = null;
+  function renderPillsAndMarkers(home, orderedMatches) {
     markersLayer.clearLayers();
-    if (routeLayer) routeLayer.clearLayers();
-    clearRouteKpis();
-
     const myCode = document.getElementById("myBranch").value;
-    const home = branches[myCode];
+
     if (home) {
       L.marker([home.lat, home.lon], { icon: pulsingRedIcon, zIndexOffset: 500 })
         .bindPopup(`<b>${myCode} (My Branch)</b>`).addTo(markersLayer);
-    }
-
-    const matches = stockData
-      .filter(r => r.PartName === selectedPart && Number(r.QtyInStock) > 0)
-      .map(r => ({
-        ...r,
-        dist: home ? haversineKm(home.lat, home.lon, Number(r.Latitude), Number(r.Longitude)) : 0
-      }))
-      .sort((a, b) => a.dist - b.dist);
-
-    const totalUnits = matches.reduce((sum, r) => sum + Number(r.QtyInStock), 0);
-    document.getElementById("kpiTotalStock").textContent = `${totalUnits} units`;
-    document.getElementById("kpiBranchCount").textContent = `${matches.length} ${matches.length === 1 ? "branch" : "branches"}`;
-
-    if (matches.length) {
-      document.getElementById("kpiNearestBranch").textContent = matches[0].BranchLocation;
-      document.getElementById("kpiNearestMeta").textContent = `${matches[0].dist} km • ${matches[0].QtyInStock} avail`;
-    } else {
-      document.getElementById("kpiNearestBranch").textContent = "None";
-      document.getElementById("kpiNearestMeta").textContent = "No stock";
     }
 
     const pillsDiv = document.getElementById("branchPills");
     pillsDiv.innerHTML = "";
     const bounds = home ? [[home.lat, home.lon]] : [];
 
-    if (!matches.length) {
+    if (!orderedMatches.length) {
       pillsDiv.innerHTML = `<span style="font-size:0.83rem;color:#888;">No branch stock available for this item.</span>`;
+      validateForm();
+      return;
     }
 
-    matches.forEach(item => {
+    orderedMatches.forEach(item => {
       bounds.push([Number(item.Latitude), Number(item.Longitude)]);
+      const displayDist = item.osrmKm;
+
       L.marker([Number(item.Latitude), Number(item.Longitude)], { icon: goldPinIcon })
-        .bindPopup(`<b>${item.BranchLocation}</b> | ${item.dist} km away<br>Stock: ${item.QtyInStock} | Bin: ${item.StorageLocation || 'N/A'}`)
+        .bindPopup(`<b>${item.BranchLocation}</b> | ${displayDist} km away<br>Stock: ${item.QtyInStock} | Bin: ${item.StorageLocation || 'N/A'}`)
         .addTo(markersLayer);
 
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "pill";
-      btn.textContent = `${item.BranchLocation} (${item.QtyInStock} avail • ${item.dist} km)`;
+      if (selectedSourceBranch && selectedSourceBranch.RowID === item.RowID && selectedSourceBranch.BranchLocation === item.BranchLocation) {
+        btn.classList.add("active");
+      }
+      btn.textContent = `${item.BranchLocation} (${item.QtyInStock} avail • ${displayDist} km)`;
       btn.onclick = async () => {
         document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
@@ -868,6 +875,66 @@
 
     if (bounds.length) map.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
     validateForm();
+  }
+
+  async function renderSelection() {
+    const currentToken = ++selectionToken;
+    selectedPart = document.getElementById("partSearch").value.trim();
+    selectedSourceBranch = null;
+    if (routeLayer) routeLayer.clearLayers();
+    clearRouteKpis();
+
+    const myCode = document.getElementById("myBranch").value;
+    const home = branches[myCode];
+
+    const rawMatches = stockData
+      .filter(r => r.PartName === selectedPart && Number(r.QtyInStock) > 0)
+      .map(r => {
+        const directKm = home ? haversineKm(home.lat, home.lon, Number(r.Latitude), Number(r.Longitude)) : 0;
+        return { ...r, dist: directKm, osrmKm: directKm };
+      })
+      .sort((a, b) => a.dist - b.dist);
+
+    activeMatches = rawMatches;
+
+    const totalUnits = rawMatches.reduce((sum, r) => sum + Number(r.QtyInStock), 0);
+    document.getElementById("kpiTotalStock").textContent = `${totalUnits} units`;
+    document.getElementById("kpiBranchCount").textContent = `${rawMatches.length} ${rawMatches.length === 1 ? "branch" : "branches"}`;
+
+    if (rawMatches.length) {
+      document.getElementById("kpiNearestBranch").textContent = rawMatches[0].BranchLocation;
+      document.getElementById("kpiNearestMeta").textContent = `${rawMatches[0].QtyInStock} avail`;
+    } else {
+      document.getElementById("kpiNearestBranch").textContent = "None";
+      document.getElementById("kpiNearestMeta").textContent = "0 avail";
+    }
+
+    renderPillsAndMarkers(home, rawMatches);
+
+    if (!home || !rawMatches.length) return;
+
+    const enriched = await Promise.all(
+      rawMatches.map(async item => {
+        const routeData = await fetchOsrmRoute(
+          Number(item.Latitude),
+          Number(item.Longitude),
+          Number(home.lat),
+          Number(home.lon),
+          item.dist
+        );
+        return { ...item, osrmKm: routeData.roadKm, eta: routeData.eta };
+      })
+    );
+
+    if (currentToken !== selectionToken) return;
+
+    enriched.sort((a, b) => a.osrmKm - b.osrmKm);
+    activeMatches = enriched;
+
+    document.getElementById("kpiNearestBranch").textContent = enriched[0].BranchLocation;
+    document.getElementById("kpiNearestMeta").textContent = `${enriched[0].QtyInStock} avail`;
+
+    renderPillsAndMarkers(home, enriched);
   }
 
   function validateForm() {
