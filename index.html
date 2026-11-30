@@ -203,7 +203,7 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     }
 
-    /* Left Map */
+    /* Left Map (IBT) */
     #map {
       grid-column: 1;
       grid-row: 2;
@@ -227,7 +227,7 @@
       filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(105%);
     }
 
-    /* Right Panel — Stretched to eliminate empty gaps */
+    /* Right Panel (IBT) */
     .panel {
       grid-column: 2;
       grid-row: 2;
@@ -244,7 +244,6 @@
       }
     }
 
-    /* 4 KPI Cards Row — Stretches vertically to fill top track */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -301,7 +300,6 @@
       line-height: 1.2;
     }
 
-    /* Branch Selector Section */
     .branch-select-box {
       padding: 10px 14px;
       background: rgba(255, 255, 255, 0.55);
@@ -338,7 +336,6 @@
       box-shadow: 0 2px 8px rgba(0, 120, 212, 0.35);
     }
 
-    /* Form Box — Stretches vertically to fill bottom track */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -387,7 +384,7 @@
     /* Secondary Module Views */
     .module-view {
       display: none;
-      padding: 24px 20px;
+      padding: 16px 20px 22px;
       flex: 1;
     }
     .module-card {
@@ -408,6 +405,188 @@
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    /* Maintenance Bible Layout */
+    .bible-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+      width: 100%;
+    }
+    @media (max-width: 1080px) {
+      .bible-grid { grid-template-columns: 1fr; }
+    }
+    .bible-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    #bibleMap {
+      height: 310px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #1d2b3a;
+      background: #07111e;
+      z-index: 1;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .bible-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .bible-box-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #3a3a3a;
+      margin-bottom: 8px;
+    }
+    .bible-box-content {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: #1b1b1b;
+      white-space: pre-line;
+      min-height: 44px;
+    }
+    .solution-part-row {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 640px) {
+      .solution-part-row { grid-template-columns: 1fr; }
+    }
+    .spare-qty-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .filter-card label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #2b2b2b;
+    }
+    .filter-card input,
+    .filter-card select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #c6c6c6;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .match-suggestions {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .match-item {
+      text-align: left;
+      background: #faf5f2;
+      border: 1px solid #e6cec2;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      color: #1f1f1f;
+      cursor: pointer;
+    }
+    .match-item:hover {
+      background: #e6f2fc;
+      border-color: var(--accent);
+    }
+    .chart-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: 135px 1fr 42px;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .chart-label {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chart-track {
+      background: #f2e6e0;
+      border-radius: 5px;
+      height: 14px;
+      overflow: hidden;
+    }
+    .chart-fill {
+      background: var(--accent);
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.2s ease;
+    }
+    .chart-val {
+      font-weight: 700;
+      text-align: right;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    table.repairs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    table.repairs-table th,
+    table.repairs-table td {
+      border-bottom: 1px solid #ead6cc;
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.repairs-table th {
+      background: #faf5f2;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    table.repairs-table tr.clickable-row {
+      cursor: pointer;
+    }
+    table.repairs-table tr.clickable-row:hover {
+      background: #f3f9fe;
+    }
+    table.repairs-table tr.selected-row {
+      background: #dceefa;
+    }
+    .bible-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
 
     /* Gold Pin & Pulsating Red Dot */
@@ -561,7 +740,7 @@
         </div>
       </div>
 
-      <!-- Maintenance Checklist Placeholder View -->
+      <!-- Maintenance Checklist View -->
       <div id="viewChecklist" class="module-view">
         <div class="module-card">
           <h2>Maintenance Checklist</h2>
@@ -570,12 +749,83 @@
         </div>
       </div>
 
-      <!-- Maintenance Bible Placeholder View -->
+      <!-- Maintenance Bible View -->
       <div id="viewBible" class="module-view">
-        <div class="module-card">
-          <h2>Maintenance Bible</h2>
-          <p>Ready for your Maintenance Bible reference sheet or SOP documents. Share the Smartsheet or link whenever you want it connected.</p>
-          <button type="button" class="btn-secondary" onclick="switchView('ibt')">Back to Stock Request (IBT)</button>
+        <div id="bibleStatus" class="bible-status">Click Maintenance Bible to load DBN Job Cards.</div>
+
+        <div class="bible-grid">
+          <!-- Left Column: Map + Problem Description + Solution / Spare Name Used / QTY -->
+          <div class="bible-col">
+            <div id="bibleMap"></div>
+
+            <div class="bible-box">
+              <div class="bible-box-title">Problem Description</div>
+              <div id="bibleProblemDesc" class="bible-box-content">Select a record or search a description to view the problem statement.</div>
+            </div>
+
+            <div class="solution-part-row">
+              <div class="bible-box">
+                <div class="bible-box-title">Solution (Description of Work Carried Out)</div>
+                <div id="bibleSolution" class="bible-box-content">Select a record to view work carried out.</div>
+              </div>
+
+              <div class="spare-qty-stack">
+                <div class="bible-box">
+                  <div class="bible-box-title">Spare Name Used</div>
+                  <div id="bibleSpareName" class="bible-box-content">—</div>
+                </div>
+                <div class="bible-box">
+                  <div class="bible-box-title">QTY</div>
+                  <div id="bibleQtyUsed" class="bible-box-content">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Problem Search + Branch Filter + Machine Repairs Graph + Repairs Table -->
+          <div class="bible-col">
+            <div class="filter-card">
+              <label for="bibleProblemSearch">Problem Search (Partial Match on Work Carried Out / Problem)</label>
+              <input id="bibleProblemSearch" type="text" placeholder="Type keywords from description of work carried out..." />
+              <div id="bibleMatchList" class="match-suggestions"></div>
+            </div>
+
+            <div class="filter-card">
+              <label for="bibleBranchFilter">Branch Filter (Branch Location)</label>
+              <select id="bibleBranchFilter">
+                <option value="">All Branches</option>
+              </select>
+            </div>
+
+            <div class="bible-box">
+              <div class="bible-box-title">Graph: Which Machine Has the Most Repairs</div>
+              <div id="bibleMachineChart" class="chart-bars">
+                <span style="font-size:0.82rem;color:#666;">No repair records loaded yet.</span>
+              </div>
+            </div>
+
+            <div class="bible-box">
+              <div class="bible-box-title">Smartsheet Repairs Table</div>
+              <div class="table-wrap">
+                <table class="repairs-table">
+                  <thead>
+                    <tr>
+                      <th>Technician</th>
+                      <th>Maintenance Type</th>
+                      <th>Duration (Mins)</th>
+                      <th>Problem Description</th>
+                      <th>Description of Work Carried Out</th>
+                      <th>Parts Used</th>
+                      <th>QTY Used</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bibleTableBody">
+                    <tr><td colspan="7" style="color:#666;">Loading records...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -586,8 +836,18 @@
 <script>
   const GET_STOCK_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/783eb2701d0e4d9abebdd53365a1d2d5/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=NdIeEnSrJDvDcv1rRnDqKAnTCr97V4CFz786nhr87zM";
   const SUBMIT_IBT_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/24/workflows/baeb00842bcb48e4a06ce24cf597c62d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Cb58LmCa9JeYcYYVQR7ZoMIHgszgByuzyjomZszUbDs";
+  const GET_JOB_CARDS_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/05a8c30802534986b38826a0d1c20714/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=jejZ30JBPRb1u6xQK5gRivO5MDaa6dA7DrhcKgMeIZ8";
   const STOCK_TAKE_FORM_URL = "https://app.smartsheet.com/b/form/01a1787440e77e70bfa620d132303d87";
   const JOB_CARD_FORM_URL = "https://app.smartsheet.com/b/form/01a207c84931729d8b894d4e4eddc5cf";
+
+  const BRANCH_COORDS_FALLBACK = {
+    DBN: { lat: -29.8587, lon: 31.0218 },
+    GOS: { lat: -26.2041, lon: 28.1879 },
+    BRE: { lat: -33.9608, lon: 22.4617 },
+    CPT: { lat: -33.9249, lon: 18.4241 },
+    PLK: { lat: -23.8962, lon: 29.4486 },
+    CEN: { lat: -26.18, lon: 28.22 }
+  };
 
   let requesterEmail = "";
   let stockData = [];
@@ -600,6 +860,12 @@
   let activeMatches = [];
   let osrmCache = new Map();
   let selectionToken = 0;
+
+  let jobCardsData = [];
+  let jobCardsLoaded = false;
+  let selectedBibleRecord = null;
+  let bibleMap = null;
+  let bibleMarkersLayer = null;
 
   const goldPinIcon = L.divIcon({
     className: "gold-pin-wrapper",
@@ -633,6 +899,290 @@
     window.location.href = url;
   }
 
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getBranchCoord(branchCode) {
+    const code = String(branchCode || "").trim().toUpperCase();
+    if (!code) return null;
+    if (branches[code]) return branches[code];
+    const matchedKey = Object.keys(branches).find(k => k.toUpperCase() === code);
+    if (matchedKey) return branches[matchedKey];
+    if (BRANCH_COORDS_FALLBACK[code]) return BRANCH_COORDS_FALLBACK[code];
+    return null;
+  }
+
+  function initBibleMapIfNeeded() {
+    if (!bibleMap) {
+      bibleMap = L.map("bibleMap").setView([-29.8587, 31.0218], 6);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        className: "night-tiles",
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(bibleMap);
+      bibleMarkersLayer = L.layerGroup().addTo(bibleMap);
+    }
+    setTimeout(() => bibleMap.invalidateSize(), 60);
+  }
+
+  function focusBibleMapOnBranch(branchCode, labelText = "") {
+    initBibleMapIfNeeded();
+    bibleMarkersLayer.clearLayers();
+    const coord = getBranchCoord(branchCode);
+    if (!coord) return;
+
+    L.marker([coord.lat, coord.lon], { icon: pulsingRedIcon, zIndexOffset: 500 })
+      .bindPopup(`<b>${escapeHtml(branchCode)}</b>${labelText ? `<br>${escapeHtml(labelText)}` : ""}`)
+      .addTo(bibleMarkersLayer);
+
+    L.marker([coord.lat, coord.lon], { icon: goldPinIcon })
+      .bindPopup(`<b>${escapeHtml(branchCode)} Location</b>`)
+      .addTo(bibleMarkersLayer);
+
+    bibleMap.setView([coord.lat, coord.lon], 11, { animate: true });
+    setTimeout(() => bibleMap.invalidateSize(), 50);
+  }
+
+  function extractRowsFromPayload(raw) {
+    if (Array.isArray(raw)) {
+      if (raw.length && Array.isArray(raw[0].cells)) {
+        return raw.map(r => {
+          const obj = {};
+          for (const c of r.cells) {
+            const key = c.columnTitle || c.columnName || c.title || c.columnId;
+            obj[key] = c.displayValue ?? c.value ?? "";
+          }
+          return obj;
+        });
+      }
+      return raw;
+    }
+
+    if (raw && typeof raw === "object") {
+      if (Array.isArray(raw.rows) && Array.isArray(raw.columns)) {
+        const colTitleById = new Map();
+        for (const col of raw.columns) {
+          colTitleById.set(String(col.id), col.title || col.name || String(col.id));
+        }
+        return raw.rows.map(r => {
+          const obj = {};
+          for (const c of (r.cells || [])) {
+            const title = colTitleById.get(String(c.columnId)) || c.columnTitle || String(c.columnId);
+            obj[title] = c.displayValue ?? c.value ?? "";
+          }
+          return obj;
+        });
+      }
+      if (Array.isArray(raw.value)) return raw.value;
+      if (Array.isArray(raw.data)) return raw.data;
+    }
+
+    return [];
+  }
+
+  function normalizeJobCardRow(row) {
+    const pick = (...keys) => {
+      for (const k of keys) {
+        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") {
+          return row[k];
+        }
+      }
+      return "";
+    };
+    return {
+      technician: String(pick("Technician(s)", "Technician", "Technicians") || "—").trim(),
+      maintenanceType: String(pick("Maintenance Type", "MaintenanceType") || "—").trim(),
+      durationMins: String(pick("Duration (Mins)", "DurationMins", "Duration") || "0").trim(),
+      problemDescription: String(pick("Problem Description", "ProblemDescription") || "—").trim(),
+      workCarriedOut: String(pick("Description of Work Carried Out", "WorkCarriedOut", "Solution") || "—").trim(),
+      partName: String(pick("PART/TOOL NAME", "PartOrToolName", "PartName", "Parts Used") || "None").trim(),
+      qtyUsed: String(pick("QTY USED", "QtyUsed", "Qty") || "0").trim(),
+      machine: String(pick("Machine", "Equipment") || "Unspecified Machine").trim(),
+      branchLocation: String(pick("BRANCH LOCATION", "BranchLocation", "Branch") || "").trim().toUpperCase(),
+      jobCardRef: String(pick("Job Card / Ref No.", "JobCardRef") || "").trim()
+    };
+  }
+
+  async function loadJobCardsIfNeeded(forceReload = false) {
+    const statusEl = document.getElementById("bibleStatus");
+    if (jobCardsLoaded && !forceReload) {
+      applyBibleFilters();
+      return;
+    }
+
+    statusEl.textContent = "Loading DBN Job Cards...";
+    try {
+      const res = await fetch(GET_JOB_CARDS_URL);
+      if (!res.ok) throw new Error("Flow fetch failed");
+      const raw = await res.json();
+      const rows = extractRowsFromPayload(raw);
+      jobCardsData = rows.map(normalizeJobCardRow);
+      jobCardsLoaded = true;
+
+      const branchSel = document.getElementById("bibleBranchFilter");
+      const currentBranchVal = branchSel.value;
+      const sheetBranches = [...new Set(jobCardsData.map(r => r.branchLocation).filter(Boolean))].sort();
+      branchSel.innerHTML = `<option value="">All Branches</option>` +
+        sheetBranches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+      if (currentBranchVal && sheetBranches.includes(currentBranchVal)) {
+        branchSel.value = currentBranchVal;
+      }
+
+      statusEl.textContent = `● Connected to DBN Job Cards (${jobCardsData.length} records)`;
+      applyBibleFilters();
+    } catch (err) {
+      statusEl.textContent = "Unable to load DBN Job Cards. Verify the Power Automate flow returns a 200 JSON response with CORS headers.";
+    }
+  }
+
+  function renderBibleDetailCards(record) {
+    selectedBibleRecord = record || null;
+    if (!record) {
+      document.getElementById("bibleProblemDesc").textContent = "No matching record found.";
+      document.getElementById("bibleSolution").textContent = "—";
+      document.getElementById("bibleSpareName").textContent = "—";
+      document.getElementById("bibleQtyUsed").textContent = "—";
+      return;
+    }
+
+    document.getElementById("bibleProblemDesc").textContent = record.problemDescription;
+    document.getElementById("bibleSolution").textContent = record.workCarriedOut;
+    document.getElementById("bibleSpareName").textContent = record.partName;
+    document.getElementById("bibleQtyUsed").textContent = record.qtyUsed;
+
+    if (record.branchLocation) {
+      focusBibleMapOnBranch(record.branchLocation, `${record.machine} (${record.jobCardRef || "Job Card"})`);
+    }
+  }
+
+  function renderBibleMachineChart(records) {
+    const chartEl = document.getElementById("bibleMachineChart");
+    if (!records.length) {
+      chartEl.innerHTML = `<span style="font-size:0.82rem;color:#666;">No matching records for chart.</span>`;
+      return;
+    }
+
+    const counts = {};
+    for (const r of records) {
+      const m = r.machine || "Unspecified Machine";
+      counts[m] = (counts[m] || 0) + 1;
+    }
+
+    const sorted = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+    const maxVal = sorted[0][1] || 1;
+
+    chartEl.innerHTML = sorted.map(([machine, count]) => {
+      const pct = Math.max(8, Math.round((count / maxVal) * 100));
+      return `
+        <div class="chart-row">
+          <div class="chart-label" title="${escapeHtml(machine)}">${escapeHtml(machine)}</div>
+          <div class="chart-track"><div class="chart-fill" style="width:${pct}%"></div></div>
+          <div class="chart-val">${count}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderBibleTable(records) {
+    const tbody = document.getElementById("bibleTableBody");
+    if (!records.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="color:#666;">No matching repair rows.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = records.map((r, idx) => {
+      const isSelected = selectedBibleRecord === r;
+      return `
+        <tr class="clickable-row ${isSelected ? "selected-row" : ""}" data-idx="${idx}">
+          <td>${escapeHtml(r.technician)}</td>
+          <td>${escapeHtml(r.maintenanceType)}</td>
+          <td>${escapeHtml(r.durationMins)}</td>
+          <td>${escapeHtml(r.problemDescription)}</td>
+          <td>${escapeHtml(r.workCarriedOut)}</td>
+          <td>${escapeHtml(r.partName)}</td>
+          <td>${escapeHtml(r.qtyUsed)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.querySelectorAll("tr.clickable-row").forEach(tr => {
+      tr.addEventListener("click", () => {
+        const idx = Number(tr.getAttribute("data-idx"));
+        const picked = records[idx];
+        if (!picked) return;
+        selectedBibleRecord = picked;
+        if (picked.branchLocation) {
+          document.getElementById("bibleBranchFilter").value = picked.branchLocation;
+        }
+        renderBibleDetailCards(picked);
+        renderBibleTable(records);
+      });
+    });
+  }
+
+  function applyBibleFilters() {
+    const query = document.getElementById("bibleProblemSearch").value.trim().toLowerCase();
+    const branchVal = document.getElementById("bibleBranchFilter").value.trim().toUpperCase();
+    const matchListEl = document.getElementById("bibleMatchList");
+
+    let filtered = jobCardsData.slice();
+    if (branchVal) {
+      filtered = filtered.filter(r => r.branchLocation === branchVal);
+    }
+
+    if (query) {
+      const partialMatches = filtered.filter(r =>
+        r.workCarriedOut.toLowerCase().includes(query) ||
+        r.problemDescription.toLowerCase().includes(query)
+      );
+
+      matchListEl.innerHTML = partialMatches.slice(0, 8).map((r, i) => `
+        <button type="button" class="match-item" data-match-idx="${i}">
+          <strong>${escapeHtml(r.branchLocation || "—")} • ${escapeHtml(r.machine)}</strong>: ${escapeHtml(r.workCarriedOut.slice(0, 110))}${r.workCarriedOut.length > 110 ? "…" : ""}
+        </button>
+      `).join("");
+
+      matchListEl.querySelectorAll(".match-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const m = partialMatches[Number(btn.getAttribute("data-match-idx"))];
+          if (!m) return;
+          if (m.branchLocation) {
+            document.getElementById("bibleBranchFilter").value = m.branchLocation;
+          }
+          document.getElementById("bibleProblemSearch").value = m.workCarriedOut;
+          matchListEl.innerHTML = "";
+          selectedBibleRecord = m;
+          const narrowed = jobCardsData.filter(x =>
+            (!m.branchLocation || x.branchLocation === m.branchLocation) &&
+            x.workCarriedOut === m.workCarriedOut
+          );
+          renderBibleDetailCards(m);
+          renderBibleMachineChart(narrowed.length ? narrowed : [m]);
+          renderBibleTable(narrowed.length ? narrowed : [m]);
+        });
+      });
+
+      filtered = partialMatches;
+    } else {
+      matchListEl.innerHTML = "";
+    }
+
+    const activeRec = (selectedBibleRecord && filtered.includes(selectedBibleRecord))
+      ? selectedBibleRecord
+      : (filtered[0] || null);
+
+    renderBibleDetailCards(activeRec);
+    renderBibleMachineChart(filtered);
+    renderBibleTable(filtered);
+  }
+
   function switchView(viewName) {
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     document.getElementById("viewIbt").style.display = "none";
@@ -649,6 +1199,8 @@
     } else if (viewName === "bible") {
       document.getElementById("navBible").classList.add("active");
       document.getElementById("viewBible").style.display = "block";
+      initBibleMapIfNeeded();
+      loadJobCardsIfNeeded(false);
     }
   }
 
@@ -1028,6 +1580,13 @@
   document.getElementById("navChecklist").addEventListener("click", () => switchView("checklist"));
   document.getElementById("navJobCard").addEventListener("click", () => openExternalForm(JOB_CARD_FORM_URL));
   document.getElementById("navBible").addEventListener("click", () => switchView("bible"));
+
+  document.getElementById("bibleProblemSearch").addEventListener("input", applyBibleFilters);
+  document.getElementById("bibleBranchFilter").addEventListener("change", () => {
+    const branchCode = document.getElementById("bibleBranchFilter").value;
+    if (branchCode) focusBibleMapOnBranch(branchCode);
+    applyBibleFilters();
+  });
 
   document.getElementById("btnUnlock").addEventListener("click", unlockWithPin);
   ["emailInput", "pinInput"].forEach(id => {
