@@ -45,7 +45,7 @@
       white-space: nowrap;
     }
 
-    /* PIN & Email Gate */
+    /* Two-Step Email Verification Gate */
     #pinGate {
       max-width: 420px;
       margin: 64px auto;
@@ -55,14 +55,34 @@
       border: 1px solid var(--border);
       box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
-    #pinGate h2 { margin: 0 0 20px; font-size: 1.25rem; text-align: center; }
+    #pinGate h2 { margin: 0 0 8px; font-size: 1.25rem; text-align: center; }
+    .gate-subtitle {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.35;
+    }
     .field-group { margin-bottom: 14px; }
     .field-group label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
     #emailInput { width: 100%; padding: 11px 12px; font-size: 0.95rem; border: 1px solid #bbb; border-radius: 6px; }
     #pinInput { width: 100%; padding: 12px; font-size: 1.1rem; text-align: center; letter-spacing: 4px; border: 1px solid #bbb; border-radius: 6px; }
-    #btnUnlock { width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 6px; }
-    #btnUnlock:disabled { background: #9bbad6; cursor: not-allowed; }
+    .btn-primary-gate {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-primary-gate:disabled { background: #9bbad6; cursor: not-allowed; }
+    #codeSection { display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid #eee; }
     #pinError { color: var(--danger); font-size: 0.88rem; font-weight: 600; margin-top: 10px; min-height: 20px; text-align: center; }
+    #pinError.ok-msg { color: #1a7f37; }
 
     /* Main Shell with Left Sidebar + Right Workspace */
     #appView {
@@ -128,6 +148,14 @@
     .sidebar-bottom {
       padding-top: 12px;
       border-top: 1px solid #2d2d2d;
+    }
+    .sidebar-owner-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e4e4e4;
+      padding: 0 4px 8px;
+      line-height: 1.3;
+      word-break: break-word;
     }
     .btn-lock {
       width: 100%;
@@ -637,18 +665,23 @@
 
 <section id="pinGate">
   <h2>Sign In</h2>
+  <p class="gate-subtitle">Enter your @citylogistics.co.za email to receive a one-time verification code.</p>
 
   <div class="field-group">
     <label for="emailInput">Email</label>
-    <input id="emailInput" type="email" autocomplete="email" />
+    <input id="emailInput" type="email" autocomplete="email" placeholder="name@citylogistics.co.za" />
   </div>
 
-  <div class="field-group">
-    <label for="pinInput">PIN</label>
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" />
+  <button id="btnSendCode" class="btn-primary-gate" type="button">Send Verification Code</button>
+
+  <div id="codeSection">
+    <div class="field-group">
+      <label for="pinInput">6-Digit Verification Code</label>
+      <input id="pinInput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
+    </div>
+    <button id="btnUnlock" class="btn-primary-gate" type="button">Verify &amp; Unlock Portal</button>
   </div>
 
-  <button id="btnUnlock" type="button">Unlock IBT Portal</button>
   <div id="pinError"></div>
 </section>
 
@@ -667,6 +700,7 @@
       </div>
 
       <div class="sidebar-bottom">
+        <div id="systemOwnerTag" class="sidebar-owner-tag">Philani Simphiwe Sithole</div>
         <button id="btnLock" class="btn-lock" type="button">Lock / Switch User</button>
       </div>
     </aside>
@@ -834,6 +868,9 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+  const REQUEST_LOGIN_CODE_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/6b3d503f66484a03b069acfc2c1a51da/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ZpHrnS_4h2aqA8FMRXOZPLp1lEe5nTU5udQdG3aawfM";
+  const VERIFY_LOGIN_CODE_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/03/workflows/7b99e62dd8b34301aa49cc0d0c3dc04e/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1Q9HNgSmBAAQyOcIJZs6q3KJbkkZLOOGyC7CY2k4ugY";
+
   const GET_STOCK_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/783eb2701d0e4d9abebdd53365a1d2d5/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=NdIeEnSrJDvDcv1rRnDqKAnTCr97V4CFz786nhr87zM";
   const SUBMIT_IBT_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/24/workflows/baeb00842bcb48e4a06ce24cf597c62d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Cb58LmCa9JeYcYYVQR7ZoMIHgszgByuzyjomZszUbDs";
   const GET_JOB_CARDS_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/05a8c30802534986b38826a0d1c20714/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=jejZ30JBPRb1u6xQK5gRivO5MDaa6dA7DrhcKgMeIZ8";
@@ -905,6 +942,12 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function setGateMessage(msg, isOk = false) {
+    const errEl = document.getElementById("pinError");
+    errEl.textContent = msg;
+    errEl.classList.toggle("ok-msg", Boolean(isOk));
   }
 
   function getBranchCoord(branchCode) {
@@ -1204,13 +1247,6 @@
     }
   }
 
-  function getCurrentTimePin() {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mm = String(now.getMinutes()).padStart(2, "0");
-    return `${hh}${mm}`;
-  }
-
   function isValidCompanyEmail(email) {
     return /^[^\s@]+@citylogistics\.co\.za$/i.test(email.trim());
   }
@@ -1348,32 +1384,87 @@
     validateForm();
   }
 
-  async function unlockWithPin() {
+  async function requestVerificationCode() {
     const email = document.getElementById("emailInput").value.trim().toLowerCase();
-    const pin = document.getElementById("pinInput").value.trim();
-    const expectedPin = getCurrentTimePin();
-    const errEl = document.getElementById("pinError");
-    const btn = document.getElementById("btnUnlock");
+    const btnSend = document.getElementById("btnSendCode");
 
     if (!isValidCompanyEmail(email)) {
-      errEl.textContent = "Invalid email or PIN.";
+      setGateMessage("Enter a valid @citylogistics.co.za email address.", false);
       document.getElementById("emailInput").focus();
       return;
     }
 
-    if (!/^\d{4}$/.test(pin) || pin !== expectedPin) {
-      errEl.textContent = "Invalid email or PIN.";
+    btnSend.disabled = true;
+    btnSend.textContent = "Sending Code...";
+    setGateMessage("Sending verification code...", false);
+
+    try {
+      const res = await fetch(REQUEST_LOGIN_CODE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.message || "Request failed");
+      }
+
+      document.getElementById("codeSection").style.display = "block";
+      setGateMessage("Code sent. Check your @citylogistics.co.za inbox.", true);
+      document.getElementById("pinInput").focus();
+    } catch (e) {
+      setGateMessage("Unable to send code. Check RequestLoginCode_Web URL and flow.", false);
+    } finally {
+      btnSend.disabled = false;
+      btnSend.textContent = "Send Verification Code";
+    }
+  }
+
+  async function unlockWithCode() {
+    const email = document.getElementById("emailInput").value.trim().toLowerCase();
+    const code = document.getElementById("pinInput").value.trim();
+    const btn = document.getElementById("btnUnlock");
+
+    if (!isValidCompanyEmail(email)) {
+      setGateMessage("Enter a valid @citylogistics.co.za email address.", false);
+      document.getElementById("emailInput").focus();
+      return;
+    }
+
+    if (!/^\d{6}$/.test(code)) {
+      setGateMessage("Enter the 6-digit verification code from your email.", false);
       document.getElementById("pinInput").focus();
       return;
     }
 
     btn.disabled = true;
-    btn.textContent = "Loading Stock...";
-    errEl.textContent = "";
+    btn.textContent = "Verifying Code...";
+    setGateMessage("Verifying code...", false);
 
     try {
+      const verifyRes = await fetch(VERIFY_LOGIN_CODE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code })
+      });
+
+      const verifyData = await verifyRes.json().catch(() => ({}));
+      const isVerified = verifyRes.ok && (
+        verifyData.verified === true ||
+        verifyData.valid === true ||
+        verifyData.ok === true
+      );
+
+      if (!isVerified) {
+        setGateMessage(verifyData.message || "Invalid or expired verification code.", false);
+        document.getElementById("pinInput").focus();
+        return;
+      }
+
+      btn.textContent = "Loading Stock...";
       const res = await fetch(GET_STOCK_URL);
-      if (!res.ok) throw new Error("Flow error");
+      if (!res.ok) throw new Error("Stock flow error");
 
       const data = await res.json();
       if (!Array.isArray(data) || data.length === 0) {
@@ -1391,7 +1482,7 @@
       document.getElementById("statusBadge").style.color = "#7ee787";
 
       const parts = [...new Set(stockData.map(r => r.PartName).filter(Boolean))].sort();
-      document.getElementById("partList").innerHTML = parts.map(p => `<option value="${p}">`).join("");
+      document.getElementById("partList").innerHTML = parts.map(p => `<option value="${escapeHtml(p)}">`).join("");
 
       stockData.forEach(r => {
         if (r.BranchLocation && r.Latitude && r.Longitude) {
@@ -1400,16 +1491,16 @@
       });
 
       const myBranchSel = document.getElementById("myBranch");
-      myBranchSel.innerHTML = Object.keys(branches).sort().map(b => `<option value="${b}">${b}</option>`).join("");
+      myBranchSel.innerHTML = Object.keys(branches).sort().map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
 
       switchView("ibt");
       initMapIfNeeded();
       resetSelectionKeepName();
     } catch (e) {
-      errEl.textContent = "Unable to connect.";
+      setGateMessage("Unable to verify or load stock. Check flow URLs.", false);
     } finally {
       btn.disabled = false;
-      btn.textContent = "Unlock IBT Portal";
+      btn.textContent = "Verify & Unlock Portal";
     }
   }
 
@@ -1419,7 +1510,7 @@
 
     if (home) {
       L.marker([home.lat, home.lon], { icon: pulsingRedIcon, zIndexOffset: 500 })
-        .bindPopup(`<b>${myCode} (My Branch)</b>`).addTo(markersLayer);
+        .bindPopup(`<b>${escapeHtml(myCode)} (My Branch)</b>`).addTo(markersLayer);
     }
 
     const pillsDiv = document.getElementById("branchPills");
@@ -1437,7 +1528,7 @@
       const displayDist = item.osrmKm;
 
       L.marker([Number(item.Latitude), Number(item.Longitude)], { icon: goldPinIcon })
-        .bindPopup(`<b>${item.BranchLocation}</b> | ${displayDist} km away<br>Stock: ${item.QtyInStock} | Bin: ${item.StorageLocation || 'N/A'}`)
+        .bindPopup(`<b>${escapeHtml(item.BranchLocation)}</b> | ${escapeHtml(displayDist)} km away<br>Stock: ${escapeHtml(item.QtyInStock)} | Bin: ${escapeHtml(item.StorageLocation || 'N/A')}`)
         .addTo(markersLayer);
 
       const btn = document.createElement("button");
@@ -1588,16 +1679,27 @@
     applyBibleFilters();
   });
 
-  document.getElementById("btnUnlock").addEventListener("click", unlockWithPin);
-  ["emailInput", "pinInput"].forEach(id => {
-    document.getElementById(id).addEventListener("keydown", e => {
-      if (e.key === "Enter") unlockWithPin();
-    });
+  document.getElementById("btnSendCode").addEventListener("click", requestVerificationCode);
+  document.getElementById("emailInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      requestVerificationCode();
+    }
   });
+
+  document.getElementById("btnUnlock").addEventListener("click", unlockWithCode);
+  document.getElementById("pinInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      unlockWithCode();
+    }
+  });
+
   document.getElementById("btnLock").addEventListener("click", () => {
     requesterEmail = "";
     document.getElementById("pinInput").value = "";
-    document.getElementById("pinError").textContent = "";
+    document.getElementById("codeSection").style.display = "none";
+    setGateMessage("", false);
     document.getElementById("appView").style.display = "none";
     document.getElementById("pinGate").style.display = "block";
     document.getElementById("statusBadge").textContent = "Verification Required";
@@ -1609,3 +1711,4 @@
 </script>
 </body>
 </html>
+```[cite: 8]
