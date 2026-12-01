@@ -55,14 +55,7 @@
       border: 1px solid var(--border);
       box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
-    #pinGate h2 { margin: 0 0 8px; font-size: 1.25rem; text-align: center; }
-    .gate-subtitle {
-      margin: 0 0 18px;
-      font-size: 0.86rem;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.35;
-    }
+    #pinGate h2 { margin: 0 0 18px; font-size: 1.25rem; text-align: center; }
     .field-group { margin-bottom: 14px; }
     .field-group label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
     #emailInput { width: 100%; padding: 11px 12px; font-size: 0.95rem; border: 1px solid #bbb; border-radius: 6px; }
@@ -665,11 +658,10 @@
 
 <section id="pinGate">
   <h2>Sign In</h2>
-  <p class="gate-subtitle">Enter your @citylogistics.co.za email to receive a one-time verification code.</p>
 
   <div class="field-group">
     <label for="emailInput">Email</label>
-    <input id="emailInput" type="email" autocomplete="email" placeholder="name@citylogistics.co.za" />
+    <input id="emailInput" type="email" autocomplete="email" placeholder="Enter your email address" />
   </div>
 
   <button id="btnSendCode" class="btn-primary-gate" type="button">Send Verification Code</button>
@@ -700,7 +692,7 @@
       </div>
 
       <div class="sidebar-bottom">
-        <div id="systemOwnerTag" class="sidebar-owner-tag">Philani Simphiwe Sithole</div>
+        <div id="systemOwnerTag" class="sidebar-owner-tag">Created By : PS Sithole</div>
         <button id="btnLock" class="btn-lock" type="button">Lock / Switch User</button>
       </div>
     </aside>
@@ -1389,7 +1381,7 @@
     const btnSend = document.getElementById("btnSendCode");
 
     if (!isValidCompanyEmail(email)) {
-      setGateMessage("Enter a valid @citylogistics.co.za email address.", false);
+      setGateMessage("Enter a valid company email address.", false);
       document.getElementById("emailInput").focus();
       return;
     }
@@ -1411,7 +1403,7 @@
       }
 
       document.getElementById("codeSection").style.display = "block";
-      setGateMessage("Code sent. Check your @citylogistics.co.za inbox.", true);
+      setGateMessage("Code sent. Check your inbox.", true);
       document.getElementById("pinInput").focus();
     } catch (e) {
       setGateMessage("Unable to send code. Check RequestLoginCode_Web URL and flow.", false);
@@ -1427,7 +1419,7 @@
     const btn = document.getElementById("btnUnlock");
 
     if (!isValidCompanyEmail(email)) {
-      setGateMessage("Enter a valid @citylogistics.co.za email address.", false);
+      setGateMessage("Enter a valid company email address.", false);
       document.getElementById("emailInput").focus();
       return;
     }
