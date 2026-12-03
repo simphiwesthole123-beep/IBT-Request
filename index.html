@@ -461,6 +461,14 @@
       padding: 14px 16px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
     }
+    .bible-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
     .bible-box-title {
       font-size: 0.82rem;
       font-weight: 700;
@@ -468,6 +476,9 @@
       letter-spacing: 0.4px;
       color: #3a3a3a;
       margin-bottom: 8px;
+    }
+    .bible-box-header .bible-box-title {
+      margin-bottom: 0;
     }
     .bible-box-content {
       font-size: 0.92rem;
@@ -490,6 +501,128 @@
       flex-direction: column;
       gap: 12px;
     }
+
+    /* Repair Dates Calendar (Bottom Left) */
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cal-nav-btn,
+    .filter-clear-btn {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1px solid #d0b8ac;
+      background: #faf5f2;
+      color: #2b2b2b;
+      cursor: pointer;
+    }
+    .cal-nav-btn:hover,
+    .filter-clear-btn:hover {
+      background: #e6f2fc;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cal-month-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      min-width: 118px;
+      text-align: center;
+      color: #1b1b1b;
+    }
+    .cal-range-summary {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #1b1b1b;
+      background: #faf5f2;
+      border: 1px solid #ead6cc;
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-scroll-wrap {
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day {
+      position: relative;
+      min-height: 36px;
+      border-radius: 6px;
+      border: 1px solid #eee0d9;
+      background: #ffffff;
+      color: #444;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 2px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cal-day:not(.empty):hover {
+      border-color: var(--accent);
+      background: #f0f7fe;
+    }
+    .cal-day.has-repair {
+      background: #fff3cd;
+      border-color: #f0b429;
+      color: #7c4a03;
+      font-weight: 700;
+    }
+    .cal-day .repair-dot-count {
+      font-size: 0.65rem;
+      line-height: 1;
+      margin-top: 2px;
+      padding: 1px 4px;
+      border-radius: 8px;
+      background: #d97706;
+      color: #fff;
+    }
+    .cal-day.in-range {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    .cal-day.selected-edge {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: #ffffff !important;
+    }
+    .cal-day.selected-edge .repair-dot-count {
+      background: #ffffff;
+      color: var(--accent);
+    }
+
     .filter-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -547,6 +680,20 @@
       gap: 8px;
       align-items: center;
       font-size: 0.82rem;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .chart-row:hover {
+      background: #f3f9fe;
+      border-color: #b8daf7;
+    }
+    .chart-row.active-machine {
+      background: #dceefa;
+      border-color: var(--accent);
+      font-weight: 700;
     }
     .chart-label {
       font-weight: 600;
@@ -565,6 +712,9 @@
       height: 100%;
       border-radius: 5px;
       transition: width 0.2s ease;
+    }
+    .chart-row.active-machine .chart-fill {
+      background: #005a9e;
     }
     .chart-val {
       font-weight: 700;
@@ -780,7 +930,7 @@
         <div id="bibleStatus" class="bible-status">Click Maintenance Bible to load DBN Job Cards.</div>
 
         <div class="bible-grid">
-          <!-- Left Column: Map + Problem Description + Solution / Spare Name Used / QTY -->
+          <!-- Left Column: Map + Problem Description + Solution / Spare Name Used / QTY + Repair Dates Calendar -->
           <div class="bible-col">
             <div id="bibleMap"></div>
 
@@ -806,6 +956,36 @@
                 </div>
               </div>
             </div>
+
+            <!-- Repair Dates Calendar -->
+            <div class="bible-box">
+              <div class="bible-box-header">
+                <div class="bible-box-title">Repair Dates Calendar</div>
+                <div class="cal-controls">
+                  <button id="calPrevMonth" type="button" class="cal-nav-btn" title="Previous Month">&lt;</button>
+                  <span id="calMonthLabel" class="cal-month-label">—</span>
+                  <button id="calNextMonth" type="button" class="cal-nav-btn" title="Next Month">&gt;</button>
+                  <button id="calClearBtn" type="button" class="filter-clear-btn" style="display:none;">Clear Dates</button>
+                </div>
+              </div>
+
+              <div id="calRangeSummary" class="cal-range-summary">
+                <span>Click a highlighted repair date, or click two dates to filter a range.</span>
+              </div>
+
+              <div class="cal-scroll-wrap">
+                <div class="cal-weekdays">
+                  <div>Sun</div>
+                  <div>Mon</div>
+                  <div>Tue</div>
+                  <div>Wed</div>
+                  <div>Thu</div>
+                  <div>Fri</div>
+                  <div>Sat</div>
+                </div>
+                <div id="calDaysGrid" class="cal-days-grid"></div>
+              </div>
+            </div>
           </div>
 
           <!-- Right Column: Problem Search + Branch Filter + Machine Repairs Graph + Repairs Table -->
@@ -824,7 +1004,10 @@
             </div>
 
             <div class="bible-box">
-              <div class="bible-box-title">Graph: Which Machine Has the Most Repairs</div>
+              <div class="bible-box-header">
+                <div class="bible-box-title">Graph: Which Machine Has the Most Repairs (Click to Filter)</div>
+                <button id="machineClearBtn" type="button" class="filter-clear-btn" style="display:none;">Clear Machine</button>
+              </div>
               <div id="bibleMachineChart" class="chart-bars">
                 <span style="font-size:0.82rem;color:#666;">No repair records loaded yet.</span>
               </div>
@@ -836,6 +1019,7 @@
                 <table class="repairs-table">
                   <thead>
                     <tr>
+                      <th>Date</th>
                       <th>Technician</th>
                       <th>Maintenance Type</th>
                       <th>Duration (Mins)</th>
@@ -846,7 +1030,7 @@
                     </tr>
                   </thead>
                   <tbody id="bibleTableBody">
-                    <tr><td colspan="7" style="color:#666;">Loading records...</td></tr>
+                    <tr><td colspan="8" style="color:#666;">Loading records...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -893,6 +1077,11 @@
   let jobCardsData = [];
   let jobCardsLoaded = false;
   let selectedBibleRecord = null;
+  let selectedMachineFilter = "";
+  let calStartDate = "";
+  let calEndDate = "";
+  let calViewYear = new Date().getFullYear();
+  let calViewMonth = new Date().getMonth();
   let bibleMap = null;
   let bibleMarkersLayer = null;
 
@@ -983,6 +1172,51 @@
     setTimeout(() => bibleMap.invalidateSize(), 50);
   }
 
+  function parseRepairDateKey(rawVal) {
+    const s = String(rawVal ?? "").trim();
+    if (!s) return "";
+
+    // YYYY-MM-DD or YYYY/MM/DD (with optional timestamp)
+    const isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (isoMatch) {
+      return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+    }
+
+    // DD/MM/YYYY or MM/DD/YYYY
+    const slashMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})/);
+    if (slashMatch) {
+      let a = Number(slashMatch[1]);
+      let b = Number(slashMatch[2]);
+      let y = Number(slashMatch[3]);
+      if (y < 100) y += 2000;
+      let month, day;
+      if (a > 12) {
+        day = a;
+        month = b;
+      } else if (b > 12) {
+        month = a;
+        day = b;
+      } else {
+        // Smartsheet US-formatted displayValue defaults to MM/DD/YYYY
+        month = a;
+        day = b;
+      }
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+        return `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      }
+    }
+
+    const parsed = new Date(s);
+    if (!Number.isNaN(parsed.getTime())) {
+      const y = parsed.getFullYear();
+      const m = String(parsed.getMonth() + 1).padStart(2, "0");
+      const d = String(parsed.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    return "";
+  }
+
   function extractRowsFromPayload(raw) {
     if (Array.isArray(raw)) {
       if (raw.length && Array.isArray(raw[0].cells)) {
@@ -992,6 +1226,8 @@
             const key = c.columnTitle || c.columnName || c.title || c.columnId;
             obj[key] = c.displayValue ?? c.value ?? "";
           }
+          if (r.createdAt && !obj.Created) obj.Created = r.createdAt;
+          if (r.modifiedAt && !obj.Modified) obj.Modified = r.modifiedAt;
           return obj;
         });
       }
@@ -1010,6 +1246,8 @@
             const title = colTitleById.get(String(c.columnId)) || c.columnTitle || String(c.columnId);
             obj[title] = c.displayValue ?? c.value ?? "";
           }
+          if (r.createdAt && !obj.Created) obj.Created = r.createdAt;
+          if (r.modifiedAt && !obj.Modified) obj.Modified = r.modifiedAt;
           return obj;
         });
       }
@@ -1029,7 +1267,23 @@
       }
       return "";
     };
+
+    const rawDate = pick(
+      "Date of Repair",
+      "Repair Date",
+      "Date",
+      "Job Date",
+      "Date Completed",
+      "Date Logged",
+      "Created",
+      "Created Date",
+      "Modified"
+    );
+    const repairDateKey = parseRepairDateKey(rawDate);
+
     return {
+      repairDateRaw: String(rawDate || repairDateKey || "—").trim(),
+      repairDateKey,
       technician: String(pick("Technician(s)", "Technician", "Technicians") || "—").trim(),
       maintenanceType: String(pick("Maintenance Type", "MaintenanceType") || "—").trim(),
       durationMins: String(pick("Duration (Mins)", "DurationMins", "Duration") || "0").trim(),
@@ -1058,6 +1312,15 @@
       const rows = extractRowsFromPayload(raw);
       jobCardsData = rows.map(normalizeJobCardRow);
       jobCardsLoaded = true;
+
+      // Default calendar view to the latest repair date in Smartsheet if available
+      const validDates = jobCardsData.map(r => r.repairDateKey).filter(Boolean).sort();
+      if (validDates.length) {
+        const latestKey = validDates[validDates.length - 1];
+        const [y, m] = latestKey.split("-").map(Number);
+        calViewYear = y;
+        calViewMonth = m - 1;
+      }
 
       const branchSel = document.getElementById("bibleBranchFilter");
       const currentBranchVal = branchSel.value;
@@ -1095,47 +1358,149 @@
     }
   }
 
-  function renderBibleMachineChart(records) {
+  function renderBibleMachineChart(recordsForCounts) {
     const chartEl = document.getElementById("bibleMachineChart");
-    if (!records.length) {
+    const clearBtn = document.getElementById("machineClearBtn");
+    clearBtn.style.display = selectedMachineFilter ? "inline-block" : "none";
+
+    if (!recordsForCounts.length) {
       chartEl.innerHTML = `<span style="font-size:0.82rem;color:#666;">No matching records for chart.</span>`;
       return;
     }
 
     const counts = {};
-    for (const r of records) {
+    for (const r of recordsForCounts) {
       const m = r.machine || "Unspecified Machine";
       counts[m] = (counts[m] || 0) + 1;
     }
 
     const sorted = Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 6);
+      .slice(0, 8);
     const maxVal = sorted[0][1] || 1;
 
     chartEl.innerHTML = sorted.map(([machine, count]) => {
       const pct = Math.max(8, Math.round((count / maxVal) * 100));
+      const isSelected = selectedMachineFilter === machine;
       return `
-        <div class="chart-row">
-          <div class="chart-label" title="${escapeHtml(machine)}">${escapeHtml(machine)}</div>
+        <div class="chart-row ${isSelected ? "active-machine" : ""}" data-machine="${escapeHtml(machine)}" title="Click to filter entire page by ${escapeHtml(machine)}">
+          <div class="chart-label">${escapeHtml(machine)}</div>
           <div class="chart-track"><div class="chart-fill" style="width:${pct}%"></div></div>
           <div class="chart-val">${count}</div>
         </div>
       `;
     }).join("");
+
+    chartEl.querySelectorAll(".chart-row").forEach(rowEl => {
+      rowEl.addEventListener("click", () => {
+        const pickedMachine = rowEl.getAttribute("data-machine") || "";
+        selectedMachineFilter = (selectedMachineFilter === pickedMachine) ? "" : pickedMachine;
+        selectedBibleRecord = null;
+        applyBibleFilters();
+      });
+    });
+  }
+
+  function renderRepairCalendar(recordsForCalendar, matchingFinalRecords) {
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    document.getElementById("calMonthLabel").textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
+
+    const clearBtn = document.getElementById("calClearBtn");
+    clearBtn.style.display = (calStartDate || calEndDate) ? "inline-block" : "none";
+
+    const countsByDate = {};
+    for (const r of recordsForCalendar) {
+      if (r.repairDateKey) {
+        countsByDate[r.repairDateKey] = (countsByDate[r.repairDateKey] || 0) + 1;
+      }
+    }
+
+    const summaryEl = document.getElementById("calRangeSummary");
+    if (calStartDate && calEndDate) {
+      const [rangeStart, rangeEnd] = calStartDate <= calEndDate
+        ? [calStartDate, calEndDate]
+        : [calEndDate, calStartDate];
+      summaryEl.innerHTML = `<span>Range: <strong>${rangeStart}</strong> to <strong>${rangeEnd}</strong></span><span><strong>${matchingFinalRecords.length}</strong> repair(s) done</span>`;
+    } else if (calStartDate) {
+      summaryEl.innerHTML = `<span>Selected: <strong>${calStartDate}</strong> (click a 2nd date for range)</span><span><strong>${matchingFinalRecords.length}</strong> repair(s) done</span>`;
+    } else {
+      const totalDated = Object.values(countsByDate).reduce((a, b) => a + b, 0);
+      summaryEl.innerHTML = `<span>Click a highlighted date, or two dates for a range</span><span><strong>${totalDated}</strong> dated repair(s)</span>`;
+    }
+
+    const firstDayWeekday = new Date(calViewYear, calViewMonth, 1).getDay();
+    const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+    const [normStart, normEnd] = (calStartDate && calEndDate)
+      ? (calStartDate <= calEndDate ? [calStartDate, calEndDate] : [calEndDate, calStartDate])
+      : [calStartDate, calStartDate];
+
+    let cellsHtml = "";
+    for (let i = 0; i < firstDayWeekday; i++) {
+      cellsHtml += `<div class="cal-day empty"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateKey = `${calViewYear}-${String(calViewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const repairCount = countsByDate[dateKey] || 0;
+      const isEdge = Boolean(normStart && (dateKey === normStart || dateKey === normEnd));
+      const isInRange = Boolean(normStart && normEnd && dateKey > normStart && dateKey < normEnd);
+
+      const classes = [
+        "cal-day",
+        repairCount > 0 ? "has-repair" : "",
+        isInRange ? "in-range" : "",
+        isEdge ? "selected-edge" : ""
+      ].filter(Boolean).join(" ");
+
+      cellsHtml += `
+        <button type="button" class="${classes}" data-date="${dateKey}" title="${repairCount > 0 ? `${dateKey}: ${repairCount} repair(s)` : dateKey}">
+          <span>${day}</span>
+          ${repairCount > 0 ? `<span class="repair-dot-count">${repairCount}</span>` : ""}
+        </button>
+      `;
+    }
+
+    const gridEl = document.getElementById("calDaysGrid");
+    gridEl.innerHTML = cellsHtml;
+
+    gridEl.querySelectorAll(".cal-day[data-date]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const clickedDate = btn.getAttribute("data-date");
+        if (!clickedDate) return;
+
+        if (!calStartDate || (calStartDate && calEndDate)) {
+          calStartDate = clickedDate;
+          calEndDate = "";
+        } else if (calStartDate === clickedDate) {
+          calStartDate = "";
+          calEndDate = "";
+        } else {
+          calEndDate = clickedDate;
+        }
+
+        selectedBibleRecord = null;
+        applyBibleFilters();
+      });
+    });
   }
 
   function renderBibleTable(records) {
     const tbody = document.getElementById("bibleTableBody");
     if (!records.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="color:#666;">No matching repair rows.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="color:#666;">No matching repair rows.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = records.map((r, idx) => {
       const isSelected = selectedBibleRecord === r;
+      const displayDate = r.repairDateKey || r.repairDateRaw || "—";
       return `
         <tr class="clickable-row ${isSelected ? "selected-row" : ""}" data-idx="${idx}">
+          <td>${escapeHtml(displayDate)}</td>
           <td>${escapeHtml(r.technician)}</td>
           <td>${escapeHtml(r.maintenanceType)}</td>
           <td>${escapeHtml(r.durationMins)}</td>
@@ -1153,9 +1518,6 @@
         const picked = records[idx];
         if (!picked) return;
         selectedBibleRecord = picked;
-        if (picked.branchLocation) {
-          document.getElementById("bibleBranchFilter").value = picked.branchLocation;
-        }
         renderBibleDetailCards(picked);
         renderBibleTable(records);
       });
@@ -1167,13 +1529,14 @@
     const branchVal = document.getElementById("bibleBranchFilter").value.trim().toUpperCase();
     const matchListEl = document.getElementById("bibleMatchList");
 
-    let filtered = jobCardsData.slice();
+    // 1. Base filter: Branch + Problem Search
+    let baseFiltered = jobCardsData.slice();
     if (branchVal) {
-      filtered = filtered.filter(r => r.branchLocation === branchVal);
+      baseFiltered = baseFiltered.filter(r => r.branchLocation === branchVal);
     }
 
     if (query) {
-      const partialMatches = filtered.filter(r =>
+      const partialMatches = baseFiltered.filter(r =>
         r.workCarriedOut.toLowerCase().includes(query) ||
         r.problemDescription.toLowerCase().includes(query)
       );
@@ -1194,28 +1557,44 @@
           document.getElementById("bibleProblemSearch").value = m.workCarriedOut;
           matchListEl.innerHTML = "";
           selectedBibleRecord = m;
-          const narrowed = jobCardsData.filter(x =>
-            (!m.branchLocation || x.branchLocation === m.branchLocation) &&
-            x.workCarriedOut === m.workCarriedOut
-          );
-          renderBibleDetailCards(m);
-          renderBibleMachineChart(narrowed.length ? narrowed : [m]);
-          renderBibleTable(narrowed.length ? narrowed : [m]);
+          applyBibleFilters();
         });
       });
 
-      filtered = partialMatches;
+      baseFiltered = partialMatches;
     } else {
       matchListEl.innerHTML = "";
     }
 
-    const activeRec = (selectedBibleRecord && filtered.includes(selectedBibleRecord))
+    // 2. Date-filtered set (for machine chart counts)
+    let dateFiltered = baseFiltered.slice();
+    if (calStartDate) {
+      const [startKey, endKey] = calEndDate
+        ? (calStartDate <= calEndDate ? [calStartDate, calEndDate] : [calEndDate, calStartDate])
+        : [calStartDate, calStartDate];
+      dateFiltered = dateFiltered.filter(r => r.repairDateKey && r.repairDateKey >= startKey && r.repairDateKey <= endKey);
+    }
+
+    // 3. Machine-filtered set (for calendar highlights so clicking a machine highlights its repair dates)
+    let machineFiltered = baseFiltered.slice();
+    if (selectedMachineFilter) {
+      machineFiltered = machineFiltered.filter(r => r.machine === selectedMachineFilter);
+    }
+
+    // 4. Final combined set (Branch + Search + Date Range + Selected Machine)
+    let finalRecords = dateFiltered.slice();
+    if (selectedMachineFilter) {
+      finalRecords = finalRecords.filter(r => r.machine === selectedMachineFilter);
+    }
+
+    const activeRec = (selectedBibleRecord && finalRecords.includes(selectedBibleRecord))
       ? selectedBibleRecord
-      : (filtered[0] || null);
+      : (finalRecords[0] || null);
 
     renderBibleDetailCards(activeRec);
-    renderBibleMachineChart(filtered);
-    renderBibleTable(filtered);
+    renderBibleMachineChart(dateFiltered);
+    renderRepairCalendar(machineFiltered, finalRecords);
+    renderBibleTable(finalRecords);
   }
 
   function switchView(viewName) {
@@ -1664,10 +2043,46 @@
   document.getElementById("navJobCard").addEventListener("click", () => openExternalForm(JOB_CARD_FORM_URL));
   document.getElementById("navBible").addEventListener("click", () => switchView("bible"));
 
-  document.getElementById("bibleProblemSearch").addEventListener("input", applyBibleFilters);
+  document.getElementById("bibleProblemSearch").addEventListener("input", () => {
+    selectedBibleRecord = null;
+    applyBibleFilters();
+  });
+
   document.getElementById("bibleBranchFilter").addEventListener("change", () => {
     const branchCode = document.getElementById("bibleBranchFilter").value;
     if (branchCode) focusBibleMapOnBranch(branchCode);
+    selectedBibleRecord = null;
+    applyBibleFilters();
+  });
+
+  document.getElementById("calPrevMonth").addEventListener("click", () => {
+    calViewMonth--;
+    if (calViewMonth < 0) {
+      calViewMonth = 11;
+      calViewYear--;
+    }
+    applyBibleFilters();
+  });
+
+  document.getElementById("calNextMonth").addEventListener("click", () => {
+    calViewMonth++;
+    if (calViewMonth > 11) {
+      calViewMonth = 0;
+      calViewYear++;
+    }
+    applyBibleFilters();
+  });
+
+  document.getElementById("calClearBtn").addEventListener("click", () => {
+    calStartDate = "";
+    calEndDate = "";
+    selectedBibleRecord = null;
+    applyBibleFilters();
+  });
+
+  document.getElementById("machineClearBtn").addEventListener("click", () => {
+    selectedMachineFilter = "";
+    selectedBibleRecord = null;
     applyBibleFilters();
   });
 
