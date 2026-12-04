@@ -767,7 +767,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
     .sched-top-left {
@@ -827,6 +827,16 @@
       padding: 10px 20px;
       border-radius: 4px;
       box-shadow: 0 2px 8px rgba(22, 163, 74, 0.28);
+    }
+    .sched-top-note {
+      background: #fff8f3;
+      border: 1px solid #e5c3b1;
+      color: #2b211b;
+      border-radius: 7px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
     }
 
     .gantt-shell {
@@ -960,14 +970,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .gantt-branch-tag {
-      font-size: 0.7rem;
-      color: #9ca3af;
-      background: #2e2e2e;
-      padding: 1px 5px;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
     .gantt-avatar {
       width: 26px;
       height: 26px;
@@ -1098,6 +1100,66 @@
     }
     .gantt-legend-item:hover {
       color: #ffffff;
+    }
+
+    /* Improvement Card Below Gantt Chart */
+    .improvement-panel {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .improvement-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .improvement-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #1b1b1b;
+    }
+    .improvement-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef6ff;
+      color: var(--accent);
+      border: 1px solid #b8daf7;
+    }
+    .improvement-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .improvement-grid { grid-template-columns: 1fr; }
+    }
+    .improvement-box {
+      background: #faf5f2;
+      border: 1px solid #ead6cc;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .improvement-box-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .improvement-box-text {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #1b1b1b;
     }
 
     /* Gold Pin & Pulsating Red Dot */
@@ -1398,6 +1460,10 @@
           </div>
         </div>
 
+        <div class="sched-top-note">
+          Fallback Interval: <strong>15 days</strong> for machines with only 1 recorded repair &bull; Grouped by <strong>Machine</strong> across the filtered branch &bull; Timeline starts from <strong>Today</strong> onwards &bull; Next Repair = Last Repair + value at 25% of ascending gap days
+        </div>
+
         <div class="gantt-shell">
           <div class="gantt-toolbar">
             <div class="gantt-search-wrap">
@@ -1413,7 +1479,7 @@
             <button id="ganttZoomIn" type="button" class="gantt-tool-btn" title="Zoom In">&#43;</button>
             <button id="ganttAutoFit" type="button" class="gantt-tool-btn">[ ] Auto Fit</button>
 
-            <span class="gantt-formula-note">Next Repair = Last Repair + Q1 (25th Percentile) Days &bull; Duration = MTTR</span>
+            <span class="gantt-formula-note">25% Ascending Gap Index + Last Repair &bull; Bar Label = MTTR</span>
           </div>
 
           <div class="gantt-main-area">
@@ -1432,6 +1498,24 @@
 
           <div id="ganttLegendBar" class="gantt-legend-bar"></div>
         </div>
+
+        <!-- Possible Area of Improvement Below Gantt Chart -->
+        <div class="improvement-panel">
+          <div class="improvement-header">
+            <div class="improvement-title">Repair History Insight &amp; Possible Area of Improvement</div>
+            <div id="improvementMachineBadge" class="improvement-badge">Select a machine</div>
+          </div>
+          <div class="improvement-grid">
+            <div class="improvement-box">
+              <div class="improvement-box-label">Most Frequent Reason / Recurring Pattern</div>
+              <div id="improvementFrequentReason" class="improvement-box-text">—</div>
+            </div>
+            <div class="improvement-box">
+              <div class="improvement-box-label">Possible Area of Improvement</div>
+              <div id="improvementActionText" class="improvement-box-text">—</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1447,6 +1531,8 @@
   const GET_JOB_CARDS_URL = "https://default0e23ddde1cba42eb9760e698ce0a9b.00.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/05a8c30802534986b38826a0d1c20714/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=jejZ30JBPRb1u6xQK5gRivO5MDaa6dA7DrhcKgMeIZ8";
   const STOCK_TAKE_FORM_URL = "https://app.smartsheet.com/b/form/01a1787440e77e70bfa620d132303d87";
   const JOB_CARD_FORM_URL = "https://app.smartsheet.com/b/form/01a207c84931729d8b894d4e4eddc5cf";
+
+  const SINGLE_REPAIR_FALLBACK_DAYS = 15;
 
   const BRANCH_COORDS_FALLBACK = {
     DBN: { lat: -29.8587, lon: 31.0218 },
@@ -1489,7 +1575,7 @@
   // Schedule / Gantt state
   let ganttDayWidth = 64;
   let ganttViewThisWeek = false;
-  let selectedScheduleTaskKey = "";
+  let selectedScheduleMachine = "";
 
   const goldPinIcon = L.divIcon({
     className: "gold-pin-wrapper",
@@ -1648,15 +1734,10 @@
     return 1 + Math.round(((dt - week1) / 86400000 - 3 + ((week1.getUTCDay() + 6) % 7)) / 7);
   }
 
-  function compute25thPercentile(sortedAsc) {
-    if (!sortedAsc.length) return 0;
-    if (sortedAsc.length === 1) return sortedAsc[0];
-    const pos = 0.25 * (sortedAsc.length - 1);
-    const lower = Math.floor(pos);
-    const upper = Math.ceil(pos);
-    if (lower === upper) return sortedAsc[lower];
-    const weight = pos - lower;
-    return sortedAsc[lower] * (1 - weight) + sortedAsc[upper] * weight;
+  function getValueAt25PctAscending(sortedAsc) {
+    if (!sortedAsc || !sortedAsc.length) return SINGLE_REPAIR_FALLBACK_DAYS;
+    const posIndex = Math.max(0, Math.ceil(0.25 * sortedAsc.length) - 1);
+    return sortedAsc[Math.min(posIndex, sortedAsc.length - 1)];
   }
 
   function formatMttrLabel(mttrMinutes) {
@@ -1812,39 +1893,77 @@
   }
 
   /* =========================================================
-     PREDICTIVE MAINTENANCE SCHEDULE (Q1 INTERVAL + MTTR GANTT)
+     PREDICTIVE MAINTENANCE SCHEDULE + IMPROVEMENT INSIGHTS
      ========================================================= */
+  function inferImprovementFromRecords(machineName, records) {
+    const reasonCounts = new Map();
+
+    for (const r of records) {
+      const candidates = [
+        r.problemDescription && r.problemDescription !== "—" ? r.problemDescription : "",
+        r.workCarriedOut && r.workCarriedOut !== "—" ? r.workCarriedOut : "",
+        r.maintenanceType && r.maintenanceType !== "—" ? r.maintenanceType : ""
+      ].filter(Boolean);
+
+      const primary = candidates[0] || "General maintenance intervention";
+      const normalized = primary.trim();
+      reasonCounts.set(normalized, (reasonCounts.get(normalized) || 0) + 1);
+    }
+
+    const sortedReasons = [...reasonCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const topReason = sortedReasons.length ? sortedReasons[0][0] : "No recurring failure text recorded";
+    const topCount = sortedReasons.length ? sortedReasons[0][1] : 0;
+
+    const combinedText = records
+      .map(r => `${r.problemDescription} ${r.workCarriedOut} ${r.partName} ${r.maintenanceType}`.toLowerCase())
+      .join(" ");
+
+    let recommendation = `Audit recurring "${topReason}" events on ${machineName} and introduce a targeted preventive inspection checklist ahead of the next scheduled repair date.`;
+
+    if (/belt|tracking|tension|slip|roller|idler|conveyor/.test(combinedText)) {
+      recommendation = `Inspect belt tracking, roller alignment, and tensioning hardware on ${machineName} during scheduled PM windows; standardize spare belt/roller stock and check guide wear before drift causes downtime.`;
+    } else if (/sensor|photo|proximity|limit|switch|signal|plc|wiring|cable|power|ups|fuse|breaker|electrical/.test(combinedText)) {
+      recommendation = `Check sensor mounting brackets, connector seating, and power/control cabling on ${machineName}, and keep critical sensors/relays pre-staged to cut mean time to repair.`;
+    } else if (/bearing|motor|drive|gear|chain|lubricat|grease|jam|stuck|alignment/.test(combinedText)) {
+      recommendation = `Review lubrication intervals, drive alignment, and load/jam points on ${machineName}; consider vibration/temperature checks and preventive component replacement before wear escalates.`;
+    } else if (/pneumatic|air|valve|hose|leak|pressure|cylinder|compressor/.test(combinedText)) {
+      recommendation = `Check air line pressure stability, valve seals, and pneumatic fittings on ${machineName} for leaks or pressure drops that trigger repeat stoppages.`;
+    } else if (/spare|part|stock|replace|worn|wear/.test(combinedText)) {
+      recommendation = `Track high-usage wear parts for ${machineName} and align min/max reorder thresholds with the 25th-percentile failure interval to prevent stock-related delays.`;
+    }
+
+    return {
+      frequentReasonText: sortedReasons.length
+        ? `"${topReason}" (${topCount} of ${records.length} log${records.length === 1 ? "" : "s"})`
+        : "No repair logs available",
+      recommendation
+    };
+  }
+
   function buildPredictiveScheduleItems(branchFilterVal = "") {
-    const groups = new Map();
+    const branchRows = branchFilterVal
+      ? jobCardsData.filter(r => r.branchLocation === branchFilterVal)
+      : jobCardsData.slice();
 
-    for (const row of jobCardsData) {
-      const branch = row.branchLocation || "UNASSIGNED";
-      if (branchFilterVal && branch !== branchFilterVal) continue;
-
+    const machineMap = new Map();
+    for (const row of branchRows) {
       const machine = row.machine || "Unspecified Machine";
-      const key = `${branch}::${machine}`;
-      if (!groups.has(key)) {
-        groups.set(key, {
-          key,
-          branch,
-          machine,
-          records: []
-        });
+      if (!machineMap.has(machine)) {
+        machineMap.set(machine, []);
       }
-      groups.get(key).records.push(row);
+      machineMap.get(machine).push(row);
     }
 
     const items = [];
     let idx = 0;
 
-    for (const group of groups.values()) {
-      const dated = group.records
+    for (const [machine, records] of machineMap.entries()) {
+      const dated = records
         .filter(r => Boolean(r.repairDateKey))
         .sort((a, b) => a.repairDateKey.localeCompare(b.repairDateKey));
 
       if (!dated.length) continue;
 
-      // Assemble days between repairs in ascending order
       const gapsAsc = [];
       for (let i = 1; i < dated.length; i++) {
         const prevMs = dateKeyToUtcMs(dated[i - 1].repairDateKey);
@@ -1854,39 +1973,42 @@
       }
       gapsAsc.sort((a, b) => a - b);
 
-      const q1Raw = compute25thPercentile(gapsAsc);
-      const q1DaysRounded = Math.round(q1Raw);
+      const usedFallback = gapsAsc.length === 0;
+      const gapDaysUsed = usedFallback
+        ? SINGLE_REPAIR_FALLBACK_DAYS
+        : getValueAt25PctAscending(gapsAsc);
+
       const lastRecord = dated[dated.length - 1];
       const lastRepairMs = dateKeyToUtcMs(lastRecord.repairDateKey);
-      const nextRepairMs = lastRepairMs + q1DaysRounded * 86400000;
+      const nextRepairMs = lastRepairMs + gapDaysUsed * 86400000;
       const nextRepairDateKey = utcMsToDateKey(nextRepairMs);
 
-      // MTTR calculation using duration minutes for the machine
-      const durations = group.records
+      const durations = records
         .map(r => r.durationMinsNum)
         .filter(d => d > 0);
       const mttrMins = durations.length
         ? durations.reduce((sum, d) => sum + d, 0) / durations.length
         : 0;
 
+      const insight = inferImprovementFromRecords(machine, records);
       const color = GANTT_PALETTE[idx % GANTT_PALETTE.length];
       idx++;
 
       items.push({
-        key: group.key,
-        branch: group.branch,
-        machine: group.machine,
+        machine,
         color,
-        repairCount: group.records.length,
+        repairCount: records.length,
         gapsAsc,
-        q1Raw,
-        q1DaysRounded,
+        usedFallback,
+        gapDaysUsed,
         lastRepairDateKey: lastRecord.repairDateKey,
         nextRepairDateKey,
         nextRepairMs,
         mttrMins,
         mttrLabel: formatMttrLabel(mttrMins),
-        initials: getTechInitials(lastRecord.technician)
+        initials: getTechInitials(lastRecord.technician),
+        frequentReasonText: insight.frequentReasonText,
+        recommendation: insight.recommendation
       });
     }
 
@@ -1900,10 +2022,7 @@
 
     let items = buildPredictiveScheduleItems(branchFilterVal);
     if (searchQuery) {
-      items = items.filter(it =>
-        it.machine.toLowerCase().includes(searchQuery) ||
-        it.branch.toLowerCase().includes(searchQuery)
-      );
+      items = items.filter(it => it.machine.toLowerCase().includes(searchQuery));
     }
 
     const taskListEl = document.getElementById("ganttTaskList");
@@ -1912,8 +2031,13 @@
     const mttrTitleEl = document.getElementById("targetMttrTitle");
     const mttrValueEl = document.getElementById("targetMttrValue");
 
-    // Update Target Time To Repair (MTTR) KPI box
-    const selectedItem = items.find(it => it.key === selectedScheduleTaskKey) || null;
+    const badgeEl = document.getElementById("improvementMachineBadge");
+    const reasonEl = document.getElementById("improvementFrequentReason");
+    const actionEl = document.getElementById("improvementActionText");
+
+    const selectedItem = items.find(it => it.machine === selectedScheduleMachine) || null;
+    const focusItem = selectedItem || items[0] || null;
+
     if (selectedItem) {
       mttrTitleEl.textContent = `Target Time To Repair (${selectedItem.machine})`;
       mttrValueEl.textContent = selectedItem.mttrLabel;
@@ -1929,6 +2053,18 @@
       mttrValueEl.textContent = "—";
     }
 
+    if (focusItem) {
+      badgeEl.textContent = selectedItem
+        ? `${focusItem.machine} (Selected)`
+        : `${focusItem.machine} (Top Scheduled)`;
+      reasonEl.textContent = focusItem.frequentReasonText;
+      actionEl.textContent = focusItem.recommendation;
+    } else {
+      badgeEl.textContent = "No machine selected";
+      reasonEl.textContent = "No repair history available for this filter.";
+      actionEl.textContent = "Select a branch or machine with logged repairs to view improvement recommendations.";
+    }
+
     if (!items.length) {
       taskListEl.innerHTML = `<div style="padding:14px;font-size:0.82rem;color:#9ca3af;">No machines match the current filter.</div>`;
       timelineInnerEl.innerHTML = `<div style="padding:20px;font-size:0.84rem;color:#9ca3af;">No scheduled repair dates to plot.</div>`;
@@ -1936,23 +2072,19 @@
       return;
     }
 
-    // Determine timeline range
+    // Timeline starts strictly from the current day (todayUtcMs) onwards — no historic dates
     const now = new Date();
     const todayUtcMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     const todayKey = utcMsToDateKey(todayUtcMs);
 
-    let startMs, endMs;
+    const startMs = todayUtcMs;
+    let endMs;
     if (ganttViewThisWeek) {
-      const dayOfWeek = new Date(todayUtcMs).getUTCDay(); // 0=Sun..6=Sat
-      const mondayOffset = (dayOfWeek + 6) % 7;
-      startMs = todayUtcMs - mondayOffset * 86400000;
       endMs = startMs + 6 * 86400000;
     } else {
-      const allMs = items.map(it => it.nextRepairMs).concat([todayUtcMs]);
-      const minMs = Math.min(...allMs);
-      const maxMs = Math.max(...allMs);
-      startMs = minMs - 3 * 86400000;
-      endMs = maxMs + 10 * 86400000;
+      const futureMs = items.map(it => it.nextRepairMs).filter(ms => ms >= startMs);
+      const maxFutureMs = futureMs.length ? Math.max(...futureMs) : startMs;
+      endMs = Math.max(startMs + 13 * 86400000, maxFutureMs + 7 * 86400000);
     }
 
     const days = [];
@@ -1969,7 +2101,6 @@
       });
     }
 
-    // Group days into Week bands for top header row
     const weekGroups = [];
     for (const d of days) {
       const lastGrp = weekGroups[weekGroups.length - 1];
@@ -1989,22 +2120,19 @@
     const totalWidthPx = days.length * ganttDayWidth;
     timelineInnerEl.style.width = `${totalWidthPx}px`;
 
-    // Render left task rows
     taskListEl.innerHTML = items.map(it => {
-      const isSelected = it.key === selectedScheduleTaskKey;
+      const isSelected = it.machine === selectedScheduleMachine;
       return `
-        <div class="gantt-task-row ${isSelected ? "selected-task" : ""}" data-task-key="${escapeHtml(it.key)}" title="${escapeHtml(it.machine)} (${escapeHtml(it.branch)}) — Next: ${escapeHtml(it.nextRepairDateKey)}">
+        <div class="gantt-task-row ${isSelected ? "selected-task" : ""}" data-machine="${escapeHtml(it.machine)}" title="${escapeHtml(it.machine)} — Next: ${escapeHtml(it.nextRepairDateKey)}">
           <div class="gantt-task-label-wrap">
             <span class="gantt-color-dot" style="background:${it.color};"></span>
             <span class="gantt-task-name">${escapeHtml(it.machine)}</span>
-            <span class="gantt-branch-tag">${escapeHtml(it.branch)}</span>
           </div>
           <div class="gantt-avatar" title="Latest Technician">${escapeHtml(it.initials)}</div>
         </div>
       `;
     }).join("");
 
-    // Render week + day headers and grid rows
     const weekHeaderHtml = `
       <div class="gantt-week-band">
         ${weekGroups.map(wg => `
@@ -2028,23 +2156,26 @@
     const dayIndexByKey = new Map(days.map((d, i) => [d.key, i]));
 
     const rowsHtml = items.map(it => {
-      const isSelected = it.key === selectedScheduleTaskKey;
+      const isSelected = it.machine === selectedScheduleMachine;
       const dayIdx = dayIndexByKey.get(it.nextRepairDateKey);
 
       let barHtml = "";
       if (dayIdx !== undefined) {
         const barWidth = Math.max(20, Math.min(ganttDayWidth - 12, 46));
         const leftPx = dayIdx * ganttDayWidth + Math.round((ganttDayWidth - barWidth) / 2);
+        const intervalDesc = it.usedFallback
+          ? `15d fallback (single repair)`
+          : `${it.gapDaysUsed}d (25% asc of [${it.gapsAsc.join(", ")}])`;
         const tooltip = [
-          `${it.machine} (${it.branch})`,
+          it.machine,
           `Last Repair: ${it.lastRepairDateKey}`,
-          `Q1 (25th Pct) Interval: ${it.q1DaysRounded} days (raw ${it.q1Raw.toFixed(1)}d from ${it.gapsAsc.length} gap(s))`,
+          `Interval: ${intervalDesc}`,
           `Next Repair Date: ${it.nextRepairDateKey}`,
           `MTTR: ${it.mttrLabel}`
         ].join(" | ");
 
         barHtml = `
-          <div class="gantt-pill-bar" data-task-key="${escapeHtml(it.key)}" style="left:${leftPx}px;width:${barWidth}px;background:${it.color};" title="${escapeHtml(tooltip)}">
+          <div class="gantt-pill-bar" data-machine="${escapeHtml(it.machine)}" style="left:${leftPx}px;width:${barWidth}px;background:${it.color};" title="${escapeHtml(tooltip)}">
             ${ganttDayWidth >= 56 ? escapeHtml(it.mttrLabel) : ""}
           </div>
         `;
@@ -2055,7 +2186,7 @@
       `).join("");
 
       return `
-        <div class="gantt-grid-row ${isSelected ? "selected-task" : ""}" data-task-key="${escapeHtml(it.key)}">
+        <div class="gantt-grid-row ${isSelected ? "selected-task" : ""}" data-machine="${escapeHtml(it.machine)}">
           ${cellsHtml}
           ${barHtml}
         </div>
@@ -2064,42 +2195,34 @@
 
     timelineInnerEl.innerHTML = weekHeaderHtml + dayHeaderHtml + rowsHtml;
 
-    // Render bottom legend strip
     legendBarEl.innerHTML = items.map(it => `
-      <span class="gantt-legend-item" data-task-key="${escapeHtml(it.key)}" title="${escapeHtml(it.machine)}: Next ${escapeHtml(it.nextRepairDateKey)} (${escapeHtml(it.mttrLabel)})">
+      <span class="gantt-legend-item" data-machine="${escapeHtml(it.machine)}" title="${escapeHtml(it.machine)}: Next ${escapeHtml(it.nextRepairDateKey)} (${escapeHtml(it.mttrLabel)})">
         <span class="gantt-color-dot" style="background:${it.color};"></span>
         <span>${escapeHtml(it.machine)}</span>
       </span>
     `).join("");
 
-    // Bind row / bar / legend click to select machine and show its MTTR
-    const handleTaskPick = (key) => {
-      selectedScheduleTaskKey = (selectedScheduleTaskKey === key) ? "" : key;
+    const handleTaskPick = (machineName) => {
+      selectedScheduleMachine = (selectedScheduleMachine === machineName) ? "" : machineName;
       renderMaintenanceSchedule(false);
     };
 
-    taskListEl.querySelectorAll("[data-task-key]").forEach(el => {
-      el.addEventListener("click", () => handleTaskPick(el.getAttribute("data-task-key")));
+    taskListEl.querySelectorAll("[data-machine]").forEach(el => {
+      el.addEventListener("click", () => handleTaskPick(el.getAttribute("data-machine")));
     });
-    timelineInnerEl.querySelectorAll(".gantt-pill-bar[data-task-key]").forEach(el => {
+    timelineInnerEl.querySelectorAll(".gantt-pill-bar[data-machine]").forEach(el => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
-        handleTaskPick(el.getAttribute("data-task-key"));
+        handleTaskPick(el.getAttribute("data-machine"));
       });
     });
-    legendBarEl.querySelectorAll("[data-task-key]").forEach(el => {
-      el.addEventListener("click", () => handleTaskPick(el.getAttribute("data-task-key")));
+    legendBarEl.querySelectorAll("[data-machine]").forEach(el => {
+      el.addEventListener("click", () => handleTaskPick(el.getAttribute("data-machine")));
     });
 
     if (autoScrollToBars) {
-      const visibleIndices = items
-        .map(it => dayIndexByKey.get(it.nextRepairDateKey))
-        .filter(v => v !== undefined);
-      if (visibleIndices.length) {
-        const firstBarIdx = Math.min(...visibleIndices);
-        const scrollEl = document.getElementById("ganttTimelineScroll");
-        scrollEl.scrollLeft = Math.max(0, firstBarIdx * ganttDayWidth - ganttDayWidth * 1.5);
-      }
+      const scrollEl = document.getElementById("ganttTimelineScroll");
+      scrollEl.scrollLeft = 0;
     }
   }
 
@@ -2864,7 +2987,7 @@
   });
 
   document.getElementById("schedBranchFilter").addEventListener("change", () => {
-    selectedScheduleTaskKey = "";
+    selectedScheduleMachine = "";
     renderMaintenanceSchedule(true);
   });
 
